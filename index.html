@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#0ea5e9">
+<title>پایش عوامل زیان‌آور محیط کار v10.0</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f0f4f8;--bg2:#e2e8f0;--card:#fff;--card2:#f8fafc;--text:#0f172a;--muted:#64748b;--muted2:#94a3b8;--primary:#0ea5e9;--primary-d:#0284c7;--primary-l:#e0f2fe;--accent:#f59e0b;--success:#10b981;--success-l:#d1fae5;--success-d:#047857;--danger:#ef4444;--danger-l:#fee2e2;--danger-d:#b91c1c;--warning:#f59e0b;--border:#e2e8f0;--border2:#cbd5e1;--shadow-sm:0 1px 2px rgba(15,23,42,.06);--shadow:0 4px 12px rgba(15,23,42,.08);--shadow-lg:0 20px 40px rgba(15,23,42,.15);--radius:14px;--cell-min:50px;--footer-h:56px;--header-h:96px}
+[data-theme="dark"]{--bg:#0b1120;--bg2:#111c33;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--muted2:#64748b;--primary:#38bdf8;--primary-d:#0ea5e9;--primary-l:#0c4a6e;--success:#4ade80;--success-l:#14532d;--success-d:#86efac;--danger:#f87171;--danger-l:#7f1d1d;--danger-d:#fca5a5;--border:#334155;--border2:#475569;--shadow-sm:0 1px 2px rgba(0,0,0,.3);--shadow:0 4px 12px rgba(0,0,0,.4);--shadow-lg:0 20px 40px rgba(0,0,0,.6)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Vazirmatn','Vazir','Nazanin','IRANSans','Segoe UI','Tahoma',sans-serif;background:var(--bg);color:var(--text);direction:rtl;line-height:1.7;font-size:15px;transition:background .3s,color .3s;padding-bottom:calc(var(--footer-h) + 50px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{outline:none}
+::selection{background:var(--primary);color:#fff}
+.app-header{background:linear-gradient(135deg,#0ea5e9,#0284c7 55%,#0369a1);color:#fff;padding:10px 14px 0;position:sticky;top:0;z-index:200;box-shadow:var(--shadow-lg)}
+[data-theme="dark"] .app-header{background:linear-gradient(135deg,#0c4a6e,#075985 55%,#0c4a6e)}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap}
+.app-title{margin:0;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;min-width:0}
+.app-title .logo{font-size:18px;flex-shrink:0}
+.app-title .title-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-actions{display:flex;gap:3px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.icon-btn{background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:32px;height:32px;font-size:14px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.15);transition:background .2s;position:relative}
+.icon-btn:hover{background:rgba(255,255,255,.32)}
+.icon-btn .badge-count{position:absolute;top:-4px;left:-4px;background:var(--accent);color:#000;font-size:9px;font-weight:900;padding:1px 5px;border-radius:8px;min-width:16px;text-align:center;line-height:1.2}
+.main-tabs{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.main-tabs::-webkit-scrollbar{display:none}
+.main-tab{background:transparent;color:rgba(255,255,255,.82);padding:9px 14px;border-radius:11px 11px 0 0;font-size:12px;font-weight:700;white-space:nowrap;border-bottom:3px solid transparent;display:flex;align-items:center;gap:4px}
+.main-tab.active{background:var(--bg);color:var(--text);border-bottom-color:var(--accent)}
+main{max-width:1280px;margin:0 auto;padding:14px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:10px;font-size:12px;font-weight:700;transition:all .2s;border:1px solid transparent;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;box-shadow:0 4px 12px rgba(14,165,233,.35)}
+.btn-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+.btn-secondary{background:var(--card2);color:var(--text);border-color:var(--border)}
+.btn-outline{background:transparent;color:var(--primary);border-color:var(--primary)}
+.btn-danger-outline{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+.btn-sm{padding:5px 9px;font-size:11px;border-radius:7px}
+.empty-state{text-align:center;padding:50px 20px;background:var(--card);border-radius:var(--radius);border:2px dashed var(--border2)}
+.empty-icon{font-size:60px;margin-bottom:14px;opacity:.85}
+.empty-state h3{margin:0 0 6px;font-size:17px;font-weight:800}
+.empty-state p{color:var(--muted);margin:0;font-size:13px}
+.sheet-tabs-bar{position:sticky;top:var(--header-h);z-index:100;background:var(--bg);padding:8px 14px 10px;margin:0 -14px 14px;box-shadow:0 3px 6px -2px rgba(15,23,42,.08)}
+.sheet-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin;align-items:center}
+.sheet-tabs::-webkit-scrollbar{height:5px}
+.sheet-tabs::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.sheet-tab{padding:8px 10px 8px 4px;border-radius:20px;background:var(--card);color:var(--text);font-size:12px;font-weight:700;white-space:nowrap;border:1.5px solid var(--border);transition:all .2s;display:flex;align-items:center;gap:4px;max-width:260px;cursor:pointer}
+.sheet-tab.active{background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;border-color:var(--primary);box-shadow:0 4px 12px rgba(14,165,233,.35)}
+.sheet-tab .drag-handle{cursor:grab;padding:2px 3px;font-size:14px;opacity:.6;user-select:none;flex-shrink:0;line-height:1}
+.sheet-tab .drag-handle:hover{opacity:1}
+.sheet-tab.active .drag-handle{color:#fff;opacity:.9}
+.sheet-tab.dragging{opacity:.4}
+.sheet-tab.drag-over{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+.sheet-tab .tab-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.sheet-tab .badge{font-size:10px;background:rgba(0,0,0,.12);padding:1px 6px;border-radius:10px;flex-shrink:0}
+.sheet-tab.active .badge{background:rgba(255,255,255,.25)}
+.insert-here-btn{width:20px;height:20px;border-radius:50%;border:1.5px dashed var(--border2);background:var(--card);color:var(--muted2);font-size:12px;display:inline-flex;align-items:center;justify-content:center;opacity:.4;transition:all .2s;padding:0;flex-shrink:0}
+.insert-here-btn:hover{opacity:1;border-color:var(--primary);color:var(--primary);background:var(--primary-l)}
+.sheet-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px;border:1px solid var(--border)}
+.sheet-header{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--card2);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sheet-header h2{margin:0;font-size:14px;color:var(--primary-d);font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sheet-body{padding:16px}
+.section-title{font-size:12px;color:var(--muted);font-weight:800;margin:16px 0 8px;padding-bottom:5px;border-bottom:2px dashed var(--border);display:flex;align-items:center;gap:6px}
+.section-title .num{background:var(--primary);color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800}
+.accordion{margin:10px 0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card2)}
+.accordion>summary{padding:10px 14px;cursor:pointer;font-size:12px;font-weight:800;color:var(--primary-d);user-select:none;display:flex;align-items:center;gap:8px;list-style:none;transition:background .2s}
+.accordion>summary::-webkit-details-marker{display:none}
+.accordion>summary::before{content:'▸';transition:transform .2s;display:inline-block;color:var(--primary)}
+.accordion[open]>summary::before{transform:rotate(90deg)}
+.accordion>summary:hover{background:var(--primary-l)}
+.accordion[open]>summary{border-bottom:1px solid var(--border)}
+.accordion .accordion-body{padding:12px 14px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.form-group{display:flex;flex-direction:column;gap:3px}
+.form-group label{font-size:11px;color:var(--muted);font-weight:800}
+.form-group input,.form-group select{padding:9px 11px;border-radius:9px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:13px;font-weight:600;width:100%}
+.form-group input:focus,.form-group select:focus{border-color:var(--primary);background:var(--card);box-shadow:0 0 0 3px rgba(14,165,233,.15)}
+.form-group input.valid{border-color:var(--success);background:var(--success-l)}
+.form-group input.invalid{border-color:var(--danger);background:var(--danger-l)}
+.station-config{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0;padding:10px;background:var(--card2);border-radius:10px;border:1px dashed var(--border2)}
+.config-item{display:flex;flex-direction:column;gap:2px;min-width:0}
+.config-item label{font-size:11px;color:var(--muted);font-weight:700}
+.config-item input{padding:7px 9px;border-radius:7px;border:1.5px solid var(--border);background:var(--card);font-size:12px;font-weight:700;text-align:center;width:100%}
+.mode-toggle{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:var(--card2);border-radius:9px;margin:6px 0}
+.mode-toggle label{display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;font-size:11px}
+.mode-toggle input[type="radio"]{accent-color:var(--primary)}
+.enter-dir-toggle{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:var(--primary-l);border-radius:9px;margin:8px 0;border-right:4px solid var(--primary)}
+.enter-dir-toggle .dir-label{font-size:11px;font-weight:800;color:var(--primary-d)}
+.dir-group{display:inline-flex;background:var(--card2);border-radius:9px;padding:2px;border:1px solid var(--border)}
+.dir-btn{padding:5px 10px;border-radius:7px;background:transparent;color:var(--muted);font-size:11px;font-weight:700;transition:all .2s}
+.dir-btn.active{background:var(--primary);color:#fff}
+.station-info{padding:10px 14px;background:linear-gradient(135deg,var(--primary-l),rgba(14,165,233,.05));border-radius:10px;margin:10px 0;border-right:4px solid var(--primary);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--primary-d)}
+.station-info .chip{background:var(--card);padding:4px 10px;border-radius:14px;font-weight:800}
+.grid-wrapper{overflow-x:auto;padding:10px 2px;margin:8px -2px;-webkit-overflow-scrolling:touch;border-radius:8px;position:relative}
+
+/* 🎯 FULLSCREEN — toolbar بالای صفحه، ثابت، جدا از سلول‌ها */
+.grid-wrapper:fullscreen{background:var(--bg);padding:0;overflow:hidden;display:flex;flex-direction:column;--cell-min:72px}
+.grid-wrapper:fullscreen .fs-toolbar{position:sticky;top:0;display:flex;background:var(--card);border-bottom:2px solid var(--primary);padding:10px 14px;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15);justify-content:center;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.grid-wrapper:fullscreen .station-grid{flex:1;overflow:auto;padding:20px;min-height:0;grid-template-columns:repeat(var(--cols,auto),var(--cell-min));align-content:start;justify-content:center}
+
+.fs-toolbar{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--card);border:2px solid var(--primary);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow-lg);gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:95vw}
+.fs-toolbar button{padding:8px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;transition:all .2s}
+.fs-toolbar button:hover{border-color:var(--primary);background:var(--primary-l)}
+.fs-toolbar button.fs-exit{background:var(--danger);color:#fff;border-color:var(--danger)}
+.fs-toolbar button.fs-mic.active{background:var(--danger);color:#fff;border-color:var(--danger);animation:pulseMic 1.2s infinite}
+.fs-toolbar button.fs-rotate{background:var(--primary);color:#fff;border-color:var(--primary)}
+.station-grid{display:grid;gap:6px;min-width:max-content;padding:4px}
+.station-box{display:flex;flex-direction:column;gap:3px;position:relative;align-items:center;width:var(--cell-min);min-width:var(--cell-min)}
+.box-label{font-size:14px;color:var(--text);text-align:center;font-weight:900;letter-spacing:.3px;line-height:1.2;margin-bottom:1px;width:100%;min-height:18px;display:flex;align-items:center;justify-content:center;gap:1px;white-space:nowrap}
+.box-label .sheet-num{color:var(--primary-d);font-weight:900}
+.box-label .dash{color:var(--muted2);margin:0 1px}
+.box-label .box-num{color:var(--text);font-weight:900}
+.db-input{width:100%;max-width:var(--cell-min);padding:7px 2px;text-align:center;border:2px solid var(--border);border-radius:8px;background:var(--card2);color:var(--text);font-size:13px;font-weight:900;transition:all .15s;font-variant-numeric:tabular-nums;-moz-appearance:textfield;line-height:1.2;box-sizing:border-box}
+.db-input::-webkit-outer-spin-button,.db-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.db-input:focus{border-color:var(--primary);background:var(--card);box-shadow:0 0 0 3px rgba(14,165,233,.15);transform:scale(1.05);z-index:2;position:relative}
+.db-input.low{border-color:var(--success);background:var(--success-l);color:var(--success-d)}
+.db-input.medium{border-color:var(--warning);background:#fef3c7;color:#92400e}
+[data-theme="dark"] .db-input.medium{background:#78350f;color:#fcd34d}
+.db-input.high{border-color:var(--danger);background:var(--danger-l);color:var(--danger-d)}
+.db-input.invalid{border-color:var(--danger);background:var(--danger-l);color:var(--danger-d)}
+.db-input.dot{border-color:var(--muted2);background:var(--bg2);color:var(--muted);font-size:9px;padding:3px 1px;min-height:32px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.note-wrapper{display:flex;justify-content:center;align-items:center;margin-top:2px;position:relative;width:100%;min-height:18px}
+.note-toggle{background:transparent;border:1.5px dashed var(--border2);color:var(--muted2);border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:11px;padding:0;transition:all .2s;flex-shrink:0}
+.note-toggle:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-l)}
+.note-toggle.has-note{border-style:solid;border-color:var(--accent);color:var(--accent);background:rgba(245,158,11,.12)}
+.note-panel{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:220px;background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:8px;box-shadow:var(--shadow-lg);z-index:30}
+.note-panel textarea{width:100%;min-height:56px;padding:6px;border:1px solid var(--border);border-radius:6px;background:var(--card2);font-size:11px;font-family:inherit;resize:vertical;color:var(--text)}
+.mic-main-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;background:var(--card2);border:2px solid var(--border);color:var(--text);cursor:pointer;transition:all .2s}
+.mic-main-btn:hover{border-color:var(--primary);background:var(--primary-l)}
+.mic-main-btn.active{background:var(--danger);color:#fff;border-color:var(--danger);animation:pulseMic 1.2s infinite}
+.mic-main-btn .mic-icon{font-size:16px}
+@keyframes pulseMic{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+.stats-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px;margin:12px 0;padding:10px;background:var(--card2);border-radius:12px;border:1px solid var(--border)}
+.stat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:6px 4px;background:var(--card);border-radius:7px;box-shadow:var(--shadow-sm)}
+.stat-label{font-size:10px;color:var(--muted);font-weight:700}
+.stat-value{font-size:14px;font-weight:900;color:var(--primary-d);font-variant-numeric:tabular-nums}
+.stat-value.success{color:var(--success-d)}
+.stat-value.danger{color:var(--danger-d)}
+.quality-bar{display:flex;align-items:center;gap:8px;margin:8px 0}
+.quality-bar .bar-bg{flex:1;height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.quality-bar .bar-fill{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981);border-radius:4px;transition:width .4s}
+.quality-bar .bar-value{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;min-width:40px}
+.photo-section{margin-top:12px;padding:10px;background:var(--card2);border-radius:10px;border:1px dashed var(--border2)}
+.photo-section h4{margin:0 0 6px;font-size:11px;color:var(--muted);font-weight:800}
+.photo-grid{display:flex;flex-wrap:wrap;gap:6px}
+.photo-thumb{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;border:2px solid var(--border)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .del-photo{position:absolute;top:2px;left:2px;background:rgba(239,68,68,.9);color:#fff;border:none;border-radius:50%;width:16px;height:16px;font-size:10px;cursor:pointer;padding:0}
+.photo-add{width:64px;height:64px;border-radius:8px;border:2px dashed var(--border2);background:var(--card);color:var(--muted2);font-size:20px;cursor:pointer}
+.photo-add:hover{border-color:var(--primary);color:var(--primary)}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;padding:8px 10px;background:var(--card);border-radius:12px;border:1px solid var(--border)}
+.toolbar .spacer{flex:1}
+.results-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:10px;background:var(--card);border-radius:12px;border:1px solid var(--border)}
+.results-toolbar input[type="text"]{padding:7px 11px;border-radius:9px;border:1.5px solid var(--border);background:var(--card2);font-size:12px;min-width:130px;flex:1}
+.table-wrapper{max-height:65vh;overflow:auto;background:var(--card);border-radius:12px;border:1px solid var(--border);-webkit-overflow-scrolling:touch}
+.results-table{width:100%;border-collapse:collapse;font-size:11px;min-width:980px}
+.results-table thead th{background:linear-gradient(135deg,var(--card2),var(--bg2));padding:9px 7px;font-size:11px;font-weight:800;cursor:pointer;user-select:none;white-space:nowrap;border-bottom:2px solid var(--border2);text-align:right;position:sticky;top:0;z-index:5}
+.results-table thead th:hover{background:var(--primary-l);color:var(--primary-d)}
+.results-table tbody td{padding:7px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
+.results-table tbody tr:hover td{background:var(--card2)}
+.results-table .db-cell{font-weight:800;font-variant-numeric:tabular-nums}
+.results-table .db-cell.low{color:var(--success-d)}
+.results-table .db-cell.medium{color:#b45309}
+.results-table .db-cell.high{color:var(--danger-d)}
+.results-table .note-cell{font-size:10px;color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:linear-gradient(135deg,var(--card),var(--card2));border-radius:12px;padding:12px;border:1px solid var(--border);text-align:center;position:relative;overflow:hidden;min-width:0}
+.kpi::before{content:'';position:absolute;top:0;right:0;width:4px;height:100%;background:var(--primary)}
+.kpi.kpi-success::before{background:var(--success)}
+.kpi.kpi-warning::before{background:var(--warning)}
+.kpi.kpi-danger::before{background:var(--danger)}
+.kpi.kpi-critical::before{background:#7f1d1d}
+.kpi .kpi-label{font-size:10px;color:var(--muted);font-weight:700;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi .kpi-value{font-size:20px;font-weight:900;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .kpi-sub{font-size:10px;color:var(--muted2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.dash-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow-sm);padding:14px;border:1px solid var(--border);min-width:0;overflow:hidden}
+.dash-card h3{margin:0 0 10px;font-size:12px;color:var(--primary-d);font-weight:800;display:flex;align-items:center;gap:6px}
+.dash-card .chart-container{position:relative;height:220px;width:100%}
+.dash-card .chart-container canvas{max-width:100%}
+.dash-card.wide{grid-column:1/-1}
+.hm-cell-wrapper{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;padding:3px 2px;min-width:38px;min-height:38px;position:relative}
+.hm-cell-wrapper .hm-label{font-size:9px;font-weight:900;line-height:1;opacity:.85;margin-bottom:2px}
+.hm-cell-wrapper .hm-value{font-size:10px;font-weight:900;line-height:1.1;text-align:center;word-break:break-all;overflow:hidden;max-width:100%}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.calc-card{background:var(--card);border-radius:12px;box-shadow:var(--shadow-sm);padding:16px;border:1px solid var(--border);min-width:0}
+.calc-card h3{margin:0 0 10px;font-size:13px;color:var(--primary-d);font-weight:800}
+.calc-row{display:flex;justify-content:space-between;padding:6px 10px;background:var(--card2);border-radius:7px;margin-bottom:4px;font-size:11px;gap:8px;flex-wrap:wrap}
+.calc-row strong{font-variant-numeric:tabular-nums}
+.calc-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.calc-table th{background:var(--card2);padding:6px;border-bottom:2px solid var(--border2);text-align:right;font-weight:800;font-size:11px}
+.calc-table td{padding:6px;border-bottom:1px solid var(--border)}
+.badge-lvl{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:800;display:inline-block;white-space:nowrap}
+.badge-lvl.safe,.badge-lvl.unknown{background:var(--success-l);color:var(--success-d)}
+.badge-lvl.warning{background:#fef3c7;color:#92400e}
+.badge-lvl.danger{background:var(--danger-l);color:var(--danger-d)}
+.badge-lvl.critical{background:#7f1d1d;color:#fff}
+.badge-lvl.unknown{background:var(--bg2);color:var(--muted)}
+.formula-block{direction:ltr;text-align:center;font-family:'Courier New',monospace;background:var(--bg2);padding:7px;border-radius:6px;font-size:11px;margin:5px 0;overflow-x:auto;white-space:nowrap}
+.ref-link{color:var(--primary-d);font-weight:700;text-decoration:none;border-bottom:1px dashed var(--primary)}
+.ref-link:hover{background:var(--primary-l)}
+.notes-layout{display:grid;grid-template-columns:240px 1fr;gap:12px;min-height:70vh}
+.notes-sidebar{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:10px;overflow-y:auto;max-height:75vh}
+.notes-sidebar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.notes-sidebar-header h3{margin:0;font-size:13px;color:var(--primary-d);font-weight:800}
+.notes-list{list-style:none;padding:0;margin:0}
+.notes-list li{padding:8px 10px;margin-bottom:4px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;transition:background .2s;overflow:hidden}
+.notes-list li:hover{background:var(--card2)}
+.notes-list li.active{background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff}
+.notes-list li .note-title-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.notes-list li .note-date{font-size:9px;opacity:.7;flex-shrink:0}
+.notes-editor{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:14px;display:flex;flex-direction:column;min-height:70vh}
+.notes-editor-title{padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card2);font-size:14px;font-weight:800;margin-bottom:8px;width:100%}
+.notes-editor-content{flex:1;min-height:300px;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--card2);font-size:13px;font-family:inherit;resize:none;line-height:1.8;width:100%}
+.notes-editor-toolbar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.notes-editor-toolbar button.recording{background:var(--danger)!important;color:#fff!important;border-color:var(--danger)!important;animation:pulseRec .8s infinite}
+.notes-editor-meta{font-size:10px;color:var(--muted);margin-right:auto}
+@keyframes pulseRec{0%,100%{opacity:1}50%{opacity:.5}}
+.modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal[hidden]{display:none}
+.modal-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.6);backdrop-filter:blur(2px)}
+.modal-content{position:relative;background:var(--card);border-radius:16px;max-width:500px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+.modal-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.modal-header .icon{font-size:20px}
+.modal-header h3{margin:0;font-size:14px;font-weight:800;flex:1}
+.modal-body{padding:16px;line-height:1.8;font-size:13px}
+.modal-body .warn-list{margin:8px 0;padding:10px 14px;background:var(--danger-l);border-radius:9px;color:var(--danger-d);font-size:12px;list-style:none}
+.modal-body .warn-list li{padding:3px 0;border-bottom:1px dashed rgba(0,0,0,.08)}
+.modal-body .warn-list li:last-child{border-bottom:none}
+.modal-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;background:var(--card2)}
+.file-name-input{width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--border);background:var(--card2);font-size:14px;font-weight:700}
+.file-name-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,165,233,.15)}
+.file-ext-hint{font-size:11px;color:var(--muted);margin-top:6px;direction:ltr;text-align:left}
+.mic-help-box{background:#fef3c7;border-right:4px solid var(--warning);padding:10px 14px;border-radius:9px;margin:10px 0;font-size:12px;line-height:1.8}
+[data-theme="dark"] .mic-help-box{background:#78350f;color:#fcd34d}
+.mic-help-box ol{margin:6px 0;padding-right:20px}
+.voice-toast{position:fixed;bottom:calc(var(--footer-h) + 70px);left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;padding:10px 22px;border-radius:24px;font-size:13px;font-weight:700;z-index:2100;box-shadow:var(--shadow-lg);max-width:90vw;text-align:center;display:flex;align-items:center;gap:8px;transition:background .3s}
+.voice-toast[hidden]{display:none}
+.voice-toast .pulse{width:10px;height:10px;background:#fff;border-radius:50%;animation:pulseDot 1s infinite;flex-shrink:0}
+.voice-toast.error-voice{background:linear-gradient(135deg,#ef4444,#dc2626)!important}
+.voice-toast.success-voice{background:linear-gradient(135deg,#10b981,#059669)!important}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.toast{position:fixed;bottom:calc(var(--footer-h) + 18px);left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 18px;border-radius:22px;font-size:12px;font-weight:700;z-index:2000;box-shadow:var(--shadow-lg);max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+.toast.success{background:linear-gradient(135deg,#10b981,#059669)}
+.toast.error{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.toast.info{background:linear-gradient(135deg,#0ea5e9,#0284c7)}
+.app-footer{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:7px 12px;text-align:center;font-size:10px;z-index:50;line-height:1.4;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}
+.app-footer .footer-title{font-weight:800;color:#f1f5f9;font-size:10.5px}
+.app-footer .footer-phone{color:#7dd3fc;font-weight:700;direction:ltr;display:inline-block}
+.about-card{background:var(--card);border-radius:14px;padding:22px;box-shadow:var(--shadow);line-height:1.9;border:1px solid var(--border);max-width:820px;margin:0 auto}
+.about-card h2{margin:0 0 12px;color:var(--primary-d);font-size:17px}
+.about-card h3{color:var(--primary-d);font-size:13px;border-right:3px solid var(--accent);padding-right:8px;margin:18px 0 8px}
+.about-card ul{padding-right:18px;margin:6px 0;font-size:12px}
+.about-card li{margin-bottom:4px}
+.about-card p{font-size:12px;margin:6px 0}
+.about-card .net-required{background:#fef3c7;border-right:3px solid var(--warning);padding:8px 12px;border-radius:8px;margin:8px 0;font-size:11px}
+[data-theme="dark"] .about-card .net-required{background:#78350f;color:#fcd34d}
+kbd{background:var(--bg2);padding:1px 6px;border-radius:4px;font-size:10px;font-family:monospace;border:1px solid var(--border2)}
+.export-footer{text-align:center;font-size:10px;color:#64748b;padding:10px;border-top:1px solid #e2e8f0;margin-top:14px;line-height:1.6;background:#f8fafc;border-radius:8px;direction:rtl}
+.export-footer strong{color:#0f172a}
+.report-render-container{position:absolute;top:0;left:0;width:210mm;background:#fff;z-index:99999;overflow:visible}
+.report-page{width:210mm;min-height:297mm;padding:15mm;background:#fff;box-sizing:border-box;page-break-after:always;position:relative}
+.report-page:last-child{page-break-after:auto}
+@media print{body{background:#fff!important;color:#000!important;padding:0!important}.app-header,.app-footer,.toolbar,.results-toolbar,.btn,.icon-btn,.main-tabs,.no-print,.sheet-tabs-bar,.insert-here-btn{display:none!important}.tab-panel{display:block!important}.tab-panel:not(.print-target){display:none!important}.sheet-card,.dash-card,.kpi,.calc-card{box-shadow:none!important;border:1px solid #ccc!important;page-break-inside:avoid;background:#fff!important}.results-table thead th{position:static!important;background:#f0f0f0!important}.dash-card .chart-container{height:180px!important}.report-render-container{position:static!important;z-index:auto!important}@page{size:A4;margin:0}}
+@media (max-width:768px){:root{--cell-min:44px;--footer-h:50px}main{padding:10px}.dashboard-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.notes-layout{grid-template-columns:1fr}.notes-sidebar{max-height:200px}}
+@media (max-width:640px){body{font-size:14px}.app-title{font-size:12px}.app-title .title-text{display:none}.main-tab{padding:8px 10px;font-size:11px}.icon-btn{width:30px;height:30px;font-size:12px}.sheet-tab{max-width:200px;font-size:11px}.sheet-tab .tab-text{max-width:130px}.box-label{font-size:12px}.db-input{min-width:44px;max-width:44px;padding:6px 1px;font-size:12px}.db-input.dot{font-size:8px;padding:2px 1px}.dash-card .chart-container{height:200px}.kpi .kpi-value{font-size:17px}.hm-cell-wrapper{min-width:32px;min-height:32px}.hm-cell-wrapper .hm-label{font-size:8px}.hm-cell-wrapper .hm-value{font-size:9px}}
+</style>
+</head>
+<body>
+
+<header class="app-header" id="appHeader">
+<div class="header-top">
+<h1 class="app-title"><span class="logo">📊</span><span class="title-text">پایش عوامل زیان‌آور محیط کار — v10.0 (ایران)</span></h1>
+<div class="header-actions">
+<button id="undoBtn" class="icon-btn" title="بازگردانی">↶<span class="badge-count" id="undoCount" hidden>0</span></button>
+<button id="redoBtn" class="icon-btn" title="تکرار">↷<span class="badge-count" id="redoCount" hidden>0</span></button>
+<button id="glossaryBtn" class="icon-btn" title="واژه‌نامه">📚</button>
+<button id="auditBtn" class="icon-btn" title="تاریخچه">📜</button>
+<button id="reportBtn" class="icon-btn" title="گزارش جامع">📄</button>
+<button id="helpBtn" class="icon-btn" title="راهنما">❓</button>
+<button id="themeToggle" class="icon-btn" title="تغییر تم">🌙</button>
+</div>
+</div>
+<nav class="main-tabs">
+<button class="main-tab active" data-tab="sheets"><span>📋</span><span>برگه‌ها</span></button>
+<button class="main-tab" data-tab="dashboard"><span>📈</span><span>داشبورد</span></button>
+<button class="main-tab" data-tab="results"><span>📊</span><span>نتایج</span></button>
+<button class="main-tab" data-tab="calculations"><span>🧮</span><span>محاسبات</span></button>
+<button class="main-tab" data-tab="notes"><span>📝</span><span>یادداشت‌ها</span></button>
+<button class="main-tab" data-tab="about"><span>ℹ️</span><span>درباره</span></button>
+</nav>
+</header>
+<main>
+<section id="tab-sheets" class="tab-panel active">
+<div class="toolbar no-print">
+<button id="addSheetBtn" class="btn btn-primary"><span>➕</span><span>افزودن برگه</span></button>
+<input type="text" id="sheetSearchInput" placeholder="🔍 جستجوی برگه..." style="padding:7px 11px;border-radius:9px;border:1.5px solid var(--border);background:var(--card2);font-size:12px;min-width:120px;flex:1;max-width:220px">
+<div class="spacer"></div>
+<span class="dir-label" style="font-size:11px;color:var(--muted);font-weight:700">شماره‌گذاری:</span>
+<div class="dir-group">
+<button class="dir-btn active" data-numdir="vertical" title="از بالا به پایین">⬇ عمودی</button>
+<button class="dir-btn" data-numdir="horizontal" title="از راست به چپ">➡ افقی</button>
+</div>
+</div>
+<div style="font-size:11px;color:var(--muted);margin-bottom:8px;padding:0 4px;line-height:1.6">
+<strong>راهنمای شماره‌گذاری:</strong> <strong>عمودی</strong>: از بالا-راست به پایین، سپس ستون بعدی. <strong>افقی</strong>: ردیف اول از راست به چپ، سپس ردیف دوم.
+</div>
+<div id="sheetsContainer"></div>
+</section>
+<section id="tab-dashboard" class="tab-panel">
+<div class="results-toolbar no-print">
+<button id="dashExportImgBtn" class="btn btn-secondary btn-sm">🖼️ تصویر</button>
+<button id="dashExportPdfBtn" class="btn btn-success btn-sm">📄 PDF</button>
+<button id="dashPrintBtn" class="btn btn-outline btn-sm">🖨️ چاپ</button>
+<button id="dashShareBtn" class="btn btn-outline btn-sm">📤 اشتراک</button>
+</div>
+<div id="dashboardContainer"></div>
+</section>
+<section id="tab-results" class="tab-panel">
+<div class="results-toolbar no-print">
+<input type="text" id="resultsSearch" placeholder="🔍 جستجو...">
+<button id="resultsExportImgBtn" class="btn btn-secondary btn-sm">🖼️ تصویر</button>
+<button id="resultsExportPdfBtn" class="btn btn-success btn-sm">📄 PDF</button>
+<button id="resultsPrintBtn" class="btn btn-outline btn-sm">🖨️ چاپ</button>
+<button id="copyResultsBtn" class="btn btn-secondary btn-sm">📋 کپی</button>
+<button id="exportCsvBtn" class="btn btn-secondary btn-sm">⬇ CSV</button>
+<button id="importCsvBtn" class="btn btn-secondary btn-sm">⬆ ورود CSV</button>
+<button id="exportExcelBtn" class="btn btn-success btn-sm">📗 اکسل</button>
+<button id="backupBtn" class="btn btn-outline btn-sm">💾 پشتیبان</button>
+<button id="restoreBtn" class="btn btn-outline btn-sm">♻️ بازیابی</button>
+<input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
+<input type="file" id="backupFileInput" accept=".json,application/json" hidden>
+</div>
+<div id="resultsContainer"></div>
+</section>
+<section id="tab-calculations" class="tab-panel">
+<div class="results-toolbar no-print">
+<button id="calcExportImgBtn" class="btn btn-secondary btn-sm">🖼️ تصویر</button>
+<button id="calcExportPdfBtn" class="btn btn-success btn-sm">📄 PDF</button>
+<button id="calcPrintBtn" class="btn btn-outline btn-sm">🖨️ چاپ</button>
+</div>
+<div id="calculationsContainer"></div>
+</section>
+<section id="tab-notes" class="tab-panel">
+<div class="notes-layout">
+<aside class="notes-sidebar">
+<div class="notes-sidebar-header">
+<h3>📝 یادداشت‌ها</h3>
+<button id="addNoteBtn" class="btn btn-primary btn-sm">➕ جدید</button>
+</div>
+<ul class="notes-list" id="notesList"></ul>
+</aside>
+<div class="notes-editor" id="notesEditor">
+<input type="text" class="notes-editor-title" id="noteTitleInput" placeholder="عنوان یادداشت..." maxlength="100">
+<textarea class="notes-editor-content" id="noteContentInput" placeholder="محتوای یادداشت را اینجا بنویسید یا با دکمه میکروفون به‌صورت صوتی تایپ کنید..."></textarea>
+<div class="notes-editor-toolbar">
+<button id="noteVoiceBtn" class="btn btn-secondary btn-sm">🎤 تایپ صوتی</button>
+<button id="noteDeleteBtn" class="btn btn-danger-outline btn-sm">🗑️ حذف</button>
+<span class="notes-editor-meta" id="noteMetaInfo"></span>
+</div>
+</div>
+</div>
+</section>
+<section id="tab-about" class="tab-panel">
+<div class="about-card">
+<h2>ℹ️ درباره برنامه — نسخه ۱۰.۰ (استاندارد ایران)</h2>
+<p><strong>برنامه جامع اندازه‌گیری و پایش عوامل زیان‌آور محیط کار</strong> بر پایه <strong>استانداردهای رسمی جمهوری اسلامی ایران</strong> (مرکز سلامت محیط و کار، وزارت بهداشت) و فرم ص-۱ طراحی شده است.</p>
+<h3>🎯 قابلیت‌ها</h3>
+<ul>
+<li>ایجاد نامحدود برگه، درج در هر موقعیت، جابجایی با دسته درگ</li>
+<li>محاسبه خودکار ایستگاه‌ها بر اساس ابعاد سالن</li>
+<li>محاسبه L<sub>EX,8h</sub>، دوز صدا (فرمول ایران)، زمان مجاز مواجهه (قاعده ۳ دسی‌بل)</li>
+<li>طبقه‌بندی مناطق: ایمن (&lt;۶۵) / احتیاط (۶۵-۸۲) / اقدام (۸۲-۸۵) / خطر (≥۸۵)</li>
+<li>حد مراقبت ۸۲ dB(A) و حد مجاز ۸۵ dB(A)</li>
+<li>بررسی تراز پیک &gt; ۱۴۰ dB(C)</li>
+<li>فیلدهای کامل فرم ص-۱ (اطلاعات کارگاه، واحد، منابع صدا، تست مکالمه)</li>
+<li>تایپ صوتی اعداد با دستورات جهت در سلول‌های dB</li>
+<li>تایپ صوتی آزاد برای صفحه یادداشت‌ها</li>
+<li>یادداشت زیر هر سلول</li>
+<li>نقشه شماتیک اندازه‌گیری شدت صوت</li>
+<li>خروجی تصویر / PDF / چاپ A4 رنگی</li>
+<li>گزارش جامع ۱۲ صفحه‌ای بر اساس فرم ص-۱</li>
+<li>ذخیره محلی، پشتیبان JSON، Audit Trail</li>
+<li>Undo/Redo کامل، PWA</li>
+</ul>
+<h3>📏 حدود مجاز (ایران)</h3>
+<ul>
+<li><strong>حد مجاز مواجهه شغلی (OEL):</strong> ۸۵ dB(A) برای ۸ ساعت</li>
+<li><strong>حد مراقبت (Action Level):</strong> ۸۲ dB(A) — شروع HCP</li>
+<li><strong>تراز پیک:</strong> حداکثر ۱۴۰ dB(C)</li>
+<li><strong>قاعده ۳ دسی‌بل:</strong> هر ۳ dB افزایش، زمان مجاز نصف</li>
+</ul>
+<h3>🌐 بخش‌هایی که نیاز به اینترنت دارند</h3>
+<div class="net-required">
+<strong>⚠️ برای آفلاین کامل:</strong> این کتابخانه‌ها از CDN بارگذاری می‌شوند:
+<ul style="margin:4px 0;padding-right:16px">
+<li><strong>نمودارها</strong> — Chart.js</li>
+<li><strong>خروجی تصویر</strong> — html2canvas</li>
+<li><strong>خروجی PDF</strong> — jsPDF</li>
+</ul>
+<strong>راه حل:</strong> فایل‌ها را دانلود کرده و کنار HTML قرار دهید.
+</div>
+<h3>📱 بخش‌هایی که نیاز به HTTPS دارند</h3>
+<div class="net-required">
+<ul style="margin:4px 0;padding-right:16px">
+<li><strong>تایپ صوتی</strong> — فقط در HTTPS یا localhost</li>
+<li><strong>PWA</strong> — نیاز به HTTPS</li>
+</ul>
+<strong>مهم:</strong> با <code>file://</code> تایپ صوتی در Chrome کار نمی‌کند و خطای <code>not-allowed</code> می‌دهد.
+</div>
+<h3>💡 نکات تایپ صوتی</h3>
+<ul>
+<li>عدد: «هفتاد و هشت» → 78</li>
+<li>اعشاری: «هفتاد و هشت ممیز یک» → 78.1</li>
+<li>دستورات: بعدی، پاک کن، دات، چپ، راست، بالا، پایین، توقف</li>
+</ul>
+<div style="margin-top:18px;padding:14px;border-radius:10px;background:linear-gradient(135deg,var(--primary-l),rgba(245,158,11,.06));border:1px solid var(--primary);text-align:center">
+<div style="font-size:15px;font-weight:900;color:var(--primary-d)">مهندس سید مصطفی اشرفی</div>
+<div style="font-size:11px;color:var(--muted)">طراح و توسعه‌دهنده</div>
+<div style="font-size:11px;color:var(--muted)">کارشناس بهداشت حرفه‌ای و ایمنی کار</div>
+<div style="font-size:13px;font-weight:800;color:var(--primary-d);margin-top:6px">📞 <span style="direction:ltr;display:inline-block">09157124290</span></div>
+</div>
+</div>
+</section>
+</main>
+<footer class="app-footer">
+<div class="footer-title">برنامه جامع اندازه‌گیری و پایش عوامل زیان‌آور محیط کار — مهندس سید مصطفی اشرفی — کارشناس بهداشت حرفه‌ای و ایمنی کار</div>
+<div>تماس: <span class="footer-phone">09157124290</span></div>
+</footer>
+<div id="warningModal" class="modal" hidden><div class="modal-backdrop"></div><div class="modal-content"><div class="modal-header"><span class="icon">⚠️</span><h3>اطلاعات ناقص است</h3></div><div class="modal-body"><p>موارد زیر خالی یا نامعتبر هستند:</p><ul class="warn-list" id="warnList"></ul><p style="margin-top:10px;font-size:12px">می‌توانید بازگردید و اصلاح کنید، یا با «ادامه می‌دهم» جای خالی با خط تیره ثبت شود.</p></div><div class="modal-footer"><button class="btn btn-secondary" id="fixProblemsBtn">🔧 اصلاح می‌کنم</button><button class="btn btn-primary" id="continueAnywayBtn">✅ ادامه می‌دهم</button></div></div></div>
+<div id="deleteModal" class="modal" hidden><div class="modal-backdrop" data-close="delete"></div><div class="modal-content"><div class="modal-header"><span class="icon">🗑️</span><h3>حذف برگه</h3></div><div class="modal-body"><p>آیا از حذف این برگه اطمینان دارید؟</p><p style="color:var(--danger-d);font-weight:700" id="deleteSheetName"></p></div><div class="modal-footer"><button class="btn btn-secondary" data-close="delete">انصراف</button><button class="btn btn-danger" id="confirmDeleteBtn">🗑️ حذف کن</button></div></div></div>
+<div id="deleteNoteModal" class="modal" hidden><div class="modal-backdrop" data-close="deleteNote"></div><div class="modal-content"><div class="modal-header"><span class="icon">🗑️</span><h3>حذف یادداشت</h3></div><div class="modal-body"><p>آیا از حذف این یادداشت اطمینان دارید؟</p><p style="color:var(--danger-d);font-weight:700" id="deleteNoteName"></p></div><div class="modal-footer"><button class="btn btn-secondary" data-close="deleteNote">انصراف</button><button class="btn btn-danger" id="confirmDeleteNoteBtn">🗑️ حذف کن</button></div></div></div>
+<div id="fileNameModal" class="modal" hidden><div class="modal-backdrop" data-close="fileName"></div><div class="modal-content"><div class="modal-header"><span class="icon">💾</span><h3 id="fileNameModalTitle">ذخیره فایل</h3></div><div class="modal-body"><label style="display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px">نام فایل</label><input type="text" class="file-name-input" id="fileNameInput" autocomplete="off" placeholder="نام فایل..."><div class="file-ext-hint" id="fileNameExtHint">.csv</div><p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">پس از کلیک «ذخیره»، پنجره انتخاب مسیر مرورگر باز می‌شود.</p></div><div class="modal-footer"><button class="btn btn-secondary" data-close="fileName">انصراف</button><button class="btn btn-primary" id="confirmFileNameBtn">💾 ذخیره</button></div></div></div>
+<div id="helpModal" class="modal" hidden><div class="modal-backdrop" data-close="help"></div><div class="modal-content"><div class="modal-header"><span class="icon">❓</span><h3>راهنمای سریع</h3></div><div class="modal-body"><h3 style="color:var(--primary-d);font-size:12px;margin-top:0">📋 برگه‌ها</h3><p style="font-size:12px">روی «افزودن برگه». برای درج بین برگه‌ها، از + کوچک بین تب‌ها. برای جابجایی، از دسته درگ (⋮⋮) کنار هر تب.</p><h3 style="color:var(--primary-d);font-size:12px">📝 اطلاعات برگه</h3><p style="font-size:12px">اطلاعات عمومی + اطلاعات کارگاه + اطلاعات واحد. بقیه در کشو.</p><h3 style="color:var(--primary-d);font-size:12px">📐 ایستگاه‌ها</h3><p style="font-size:12px">طول و عرض (فاصله پیش‌فرض ۵، بازه ۲-۱۰). ردیف = طول، ستون = عرض.</p><h3 style="color:var(--primary-d);font-size:12px">🔊 تایپ صوتی</h3><p style="font-size:12px">دکمه 🎤 کنار شبکه dB. یک بار بزنید، سپس با دستورات جابجا شوید:</p><ul style="font-size:11px;padding-right:16px;margin:4px 0"><li>اعداد: «هفتاد و هشت» → 78</li><li>اعشاری: «هفتاد و هشت ممیز یک» → 78.1</li><li><strong>بعدی</strong>، <strong>پاک کن</strong>، <strong>چپ/راست/بالا/پایین</strong>، <strong>دات</strong>، <strong>توقف</strong></li></ul><p style="font-size:11px;color:var(--muted)"><strong>مهم:</strong> فقط با HTTPS یا localhost.</p><h3 style="color:var(--primary-d);font-size:12px">📌 یادداشت زیر سلول</h3><p style="font-size:12px">دکمه + زیر هر سلول. کلیک بیرون بسته می‌شود.</p><h3 style="color:var(--primary-d);font-size:12px">⌨️ میان‌برها</h3><p style="font-size:11px"><kbd>Ctrl+S</kbd> ذخیره • <kbd>Ctrl+Z</kbd> بازگردانی • <kbd>Ctrl+Y</kbd> تکرار • <kbd>Ctrl+N</kbd> برگه جدید • <kbd>Ctrl+Enter</kbd> تأیید • <kbd>Esc</kbd> بستن</p></div><div class="modal-footer"><button class="btn btn-primary" data-close="help">متوجه شدم</button></div></div></div>
+<div id="micHelpModal" class="modal" hidden><div class="modal-backdrop" data-close="micHelp"></div><div class="modal-content"><div class="modal-header"><span class="icon">🎤</span><h3>راهنمای میکروفون</h3></div><div class="modal-body"><div class="mic-help-box"><strong>علت:</strong> <span id="micErrorText">نامشخص</span></div><h3 style="color:var(--primary-d);font-size:12px;margin:14px 0 8px">راه حل:</h3><details style="margin:8px 0"><summary style="font-weight:800;font-size:12px;cursor:pointer;color:var(--primary-d)">📱 Chrome Android</summary><ol style="font-size:11px;line-height:1.9;padding-right:20px;margin:6px 0"><li>آیکون قفل 🔒 در نوار آدرس</li><li>Permissions → Microphone → Allow</li><li>Refresh صفحه</li></ol><p style="font-size:11px;color:var(--danger-d);margin:6px 0"><strong>مهم:</strong> با <code>file://</code> کار نمی‌کند. باید HTTPS یا localhost.</p></details><details style="margin:8px 0"><summary style="font-weight:800;font-size:12px;cursor:pointer;color:var(--primary-d)">💻 Chrome / Edge دسکتاپ</summary><ol style="font-size:11px;line-height:1.9;padding-right:20px;margin:6px 0"><li>آیکون قفل کنار URL</li><li>Site settings → Microphone → Allow</li><li>Refresh</li></ol></details></div><div class="modal-footer"><button class="btn btn-secondary" data-close="micHelp">بستن</button><button class="btn btn-primary" id="micRetryBtn">🔄 تلاش مجدد</button></div></div></div>
+<div id="glossaryModal" class="modal" hidden><div class="modal-backdrop" data-close="glossary"></div><div class="modal-content"><div class="modal-header"><span class="icon">📚</span><h3>واژه‌نامه</h3></div><div class="modal-body" style="font-size:11px"><dl style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0"><dt style="font-weight:800;color:var(--primary-d)">L<sub>Aeq</sub></dt><dd style="margin:0">تراز معادل پیوسته A-weighted.</dd><dt style="font-weight:800;color:var(--primary-d)">L<sub>EX,8h</sub></dt><dd style="margin:0">تراز مواجهه روزانه نرمال‌شده به ۸ ساعت.</dd><dt style="font-weight:800;color:var(--primary-d)">Dose</dt><dd style="margin:0">درصد مواجهه نسبت به حد مجاز.</dd><dt style="font-weight:800;color:var(--primary-d)">HEG</dt><dd style="margin:0">گروه مواجهه همگن.</dd><dt style="font-weight:800;color:var(--primary-d)">NRR</dt><dd style="margin:0">کاهش صدای حفاظ شنوایی.</dd><dt style="font-weight:800;color:var(--primary-d)">U90</dt><dd style="margin:0">عدم قطعیت گسترده با سطح اطمینان ۹۰٪.</dd><dt style="font-weight:800;color:var(--primary-d)">HCP</dt><dd style="margin:0">برنامه حفاظت شنوایی.</dd><dt style="font-weight:800;color:var(--primary-d)">LPeak</dt><dd style="margin:0">تراز پیک (حد ۱۴۰ dB(C)).</dd><dt style="font-weight:800;color:var(--primary-d)">Action Level</dt><dd style="margin:0">حد مراقبت ۸۲ dB(A) — شروع HCP.</dd><dt style="font-weight:800;color:var(--primary-d)">OEL</dt><dd style="margin:0">حد مجاز مواجهه شغلی ۸۵ dB(A).</dd></dl></div><div class="modal-footer"><button class="btn btn-primary" data-close="glossary">بستن</button></div></div></div>
+<div id="auditModal" class="modal" hidden><div class="modal-backdrop" data-close="audit"></div><div class="modal-content"><div class="modal-header"><span class="icon">📜</span><h3>تاریخچه تغییرات</h3></div><div class="modal-body"><ul id="auditList" style="list-style:none;padding:0;margin:0;max-height:60vh;overflow:auto"></ul></div><div class="modal-footer"><button class="btn btn-primary" data-close="audit">بستن</button></div></div></div>
+<div id="reportModal" class="modal" hidden><div class="modal-backdrop" data-close="report"></div><div class="modal-content"><div class="modal-header"><span class="icon">📄</span><h3>گزارش جامع حرفه‌ای</h3></div><div class="modal-body"><p style="font-size:12px">گزارش حرفه‌ای ۱۲ صفحه‌ای A4 بر اساس فرم ص-۱:</p><ul style="font-size:11px;line-height:1.9;padding-right:20px;margin:8px 0"><li>جلد با کد اصالت</li><li>فهرست مطالب</li><li>اطلاعات کارگاه (فرم ص-۱)</li><li>اطلاعات واحد و منابع صدا</li><li>روش کار و استانداردهای ایران</li><li>تجهیزات و شرایط محیطی</li><li>نتایج تفصیلی — جدول</li><li>نتایج تفصیلی — نمودارها</li><li>آمار و تحلیل</li><li>مقایسه با حدود مجاز (ایران اول)</li><li>توصیه‌ها و اقدامات</li><li>امضا و تأیید</li></ul><p style="font-size:11px;color:var(--muted)">تولید گزارش ممکن است ۲۰-۳۰ ثانیه طول بکشد.</p></div><div class="modal-footer"><button class="btn btn-secondary" data-close="report">انصراف</button><button class="btn btn-success" id="generateReportPdfBtn">📄 تولید PDF</button><button class="btn btn-outline" id="generateReportPrintBtn">🖨️ چاپ</button></div></div></div>
+<div id="voiceToast" class="voice-toast" hidden><span class="pulse"></span><span id="voiceToastText">در حال گوش دادن...</span></div>
+<div id="toast" class="toast" hidden></div>
+<script>
+'use strict';
+
+const STORAGE_KEY = 'occupational_monitor_v10';
+const THEME_KEY = 'occupational_monitor_theme';
+const AUDIT_KEY = 'occupational_monitor_audit';
+const NOTES_KEY = 'occupational_monitor_notes';
+const DB_MIN = 0, DB_MAX = 200;
+const DEFAULT_SPACING = 5, MIN_SPACING = 2, MAX_SPACING = 10;
+const DEFAULT_EXPOSURE_HOURS = 8;
+const FOOTER_TEXT = 'برنامه جامع اندازه‌گیری و پایش عوامل زیان‌آور محیط کار — مهندس سید مصطفی اشرفی — کارشناس بهداشت حرفه‌ای و ایمنی کار — 09157124290';
+
+/* ===== استانداردها — ایران اول ===== */
+const STANDARDS = {
+  IRAN:  { name: '🇮🇷 ایران (OEL)', lower: 82, upper: 85, ceiling: 85, exchangeRate: 3, criticalLevel: 85, actionLevel: 82, peak: 140, url: 'https://www.iso.org/standard/41718.html' },
+  EU:    { name: 'EU 2003/10/EC', lower: 80, upper: 85, ceiling: 87, exchangeRate: 3, criticalLevel: 85, url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32003L0010' },
+  OSHA:  { name: 'OSHA PEL', lower: 85, upper: 90, ceiling: 90, exchangeRate: 5, criticalLevel: 90, url: 'https://www.osha.gov/noise' },
+  ACGIH: { name: 'ACGIH TLV', lower: 85, upper: 85, ceiling: 85, exchangeRate: 3, criticalLevel: 85, url: 'https://www.acgih.org/' },
+  NIOSH: { name: 'NIOSH REL', lower: 85, upper: 85, ceiling: 85, exchangeRate: 3, criticalLevel: 85, url: 'https://www.cdc.gov/niosh/topics/noise/' }
+};
+
+const state = {
+  sheets: [], nextSheetNumber: 1, activeSheetId: null, numberingDir: 'vertical',
+  resultsSort: { key: null, dir: 'asc' }, resultsFilter: '', sheetFilter: '',
+  undoStack: [], redoStack: [], auditLog: [],
+  pendingConfirmSheetId: null, pendingDeleteSheetId: null, pendingDeleteNoteId: null,
+  pendingFix: { sheetId: null, fields: [], boxes: [], dimsBad: false },
+  fileNameCallback: null, fileNameDefault: '', fileNameExtension: '',
+  chartRefs: {}, renderTimer: null, focusInfo: null, draggedSheetId: null,
+  notes: [], activeNoteId: null,
+  voiceRecognition: null, voiceActive: false, voiceTargetInput: null, voiceMode: 'db',
+  voiceWatchdog: null, lastFocusedDb: null, currentOrientation: 'portrait',
+  voiceLastFinalText: '', voiceLastFinalTime: 0
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+const pad2 = n => (n < 10 ? '0' : '') + n;
+
+function toFaDigits(i) { if (i == null) return ''; const f = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']; return String(i).replace(/\d/g, d => f[+d]); }
+function toEnDigits(i) { if (i == null) return ''; return String(i).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
+function escapeHtml(s) { if (s == null) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+/* ===== تاریخ شمسی ===== */
+function gregorianToJalali(gy, gm, gd) {
+  const g = [0,31,59,90,120,151,181,212,243,273,304,334];
+  let jy = (gy <= 1600) ? 0 : 979;
+  gy -= (gy <= 1600) ? 621 : 1600;
+  const gy2 = (gm > 2) ? gy + 1 : gy;
+  let days = (365*gy) + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + g[gm-1];
+  jy += 33 * Math.floor(days/12053); days %= 12053;
+  jy += 4 * Math.floor(days/1461); days %= 1461;
+  if (days > 365) { jy += Math.floor((days-1)/365); days = (days-1)%365; }
+  const jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+  const jd = 1 + ((days < 186) ? (days%31) : ((days-186)%30));
+  return [jy, jm, jd];
+}
+function todayJalali() { const n = new Date(); const [jy,jm,jd] = gregorianToJalali(n.getFullYear(), n.getMonth()+1, n.getDate()); return `${jy}/${pad2(jm)}/${pad2(jd)}`; }
+function nowTime() { const n = new Date(); return `${pad2(n.getHours())}:${pad2(n.getMinutes())}`; }
+function isValidJalaliDate(s) {
+  if (!s) return false;
+  const m = toEnDigits(s).trim().match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+  if (!m) return false;
+  const jy = +m[1], jm = +m[2], jd = +m[3];
+  if (jy < 1200 || jy > 1600 || jm < 1 || jm > 12 || jd < 1 || jd > 31) return false;
+  if (jm >= 7 && jd > 30) return false;
+  const isLeap = ((jy % 33) % 4 === 1);
+  if (jm === 12 && !isLeap && jd > 29) return false;
+  return true;
+}
+function isValidTime(s) {
+  if (!s) return false;
+  const m = toEnDigits(s).trim().match(/^(\d{1,2}):(\d{1,2})$/);
+  if (!m) return false;
+  return +m[1] >= 0 && +m[1] <= 23 && +m[2] >= 0 && +m[2] <= 59;
+}
+
+/* ===== موتور محاسبات ===== */
+function logarithmicAverage(values) {
+  if (!values || values.length === 0) return null;
+  const sumEnergy = values.reduce((acc, L) => acc + Math.pow(10, L / 10), 0);
+  return 10 * Math.log10(sumEnergy / values.length);
+}
+function arithmeticAverage(values) {
+  if (!values || values.length === 0) return null;
+  return values.reduce((a, b) => a + b, 0) / values.length;
+}
+function standardDeviation(values) {
+  if (!values || values.length < 2) return null;
+  const mean = arithmeticAverage(values);
+  const sqDiff = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0);
+  return Math.sqrt(sqDiff / (values.length - 1));
+}
+function calcLEX8h(LAeq, exposureHours) {
+  if (LAeq == null || !isFinite(exposureHours) || exposureHours <= 0) return null;
+  return LAeq + 10 * Math.log10(exposureHours / DEFAULT_EXPOSURE_HOURS);
+}
+
+/* دوز صدا — فرمول رسمی ایران */
+function calcNoiseDoseIran(LAeq, exposureHours) {
+  if (LAeq == null || !isFinite(exposureHours) || exposureHours <= 0) return null;
+  return 12.5 * exposureHours * Math.pow(10, (LAeq - 85) / 10);
+}
+
+/* دوز OSHA (مقایسه بین‌المللی) */
+function calcNoiseDoseOSHA(LAeq, exposureHours) {
+  if (LAeq == null || !isFinite(exposureHours) || exposureHours <= 0) return null;
+  const allowedHours = 8 / Math.pow(2, (LAeq - 90) / 5);
+  return 100 * (exposureHours / allowedHours);
+}
+
+/* زمان مجاز مواجهه (قاعده ۳ دسی‌بل) */
+function calcAllowedHours(LAeq) {
+  if (LAeq == null) return null;
+  if (LAeq <= 85) return 8;
+  return 8 / Math.pow(2, (LAeq - 85) / 3);
+}
+
+/* طبقه‌بندی مناطق ایران */
+function zoneClass(SPL) {
+  if (SPL == null) return { zone: 'unknown', label: 'نامشخص', color: '#94a3b8' };
+  if (SPL < 65) return { zone: 'safe', label: 'ایمن', color: '#10b981' };
+  if (SPL < 82) return { zone: 'caution', label: 'احتیاط', color: '#f59e0b' };
+  if (SPL < 85) return { zone: 'action', label: 'اقدام', color: '#f97316' };
+  return { zone: 'danger', label: 'خطر', color: '#ef4444' };
+}
+
+function calcUncertainty(values, instrumentClass = 'type1') {
+  if (!values || values.length < 2) return { uc: null, U90: null, U95: null, s: null, n: 0 };
+  const s = standardDeviation(values);
+  const n = values.length;
+  const u1 = s / Math.sqrt(n);
+  const u2 = instrumentClass === 'type1' ? 0.5 : 1.0;
+  const u3 = 1.0;
+  const uc = Math.sqrt(u1*u1 + u2*u2 + u3*u3);
+  return { uc, U90: 1.645 * uc, U95: 1.96 * uc, u1, u2, u3, s, n };
+}
+function calcProtectedLevel(LAeq, NRR, protectorType = 'plug') {
+  if (LAeq == null || NRR == null || !isFinite(NRR)) return null;
+  const derating = protectorType === 'muff' ? 0.7 : (protectorType === 'combo' ? 0.7 : 0.5);
+  return LAeq + 3 - (NRR * derating);
+}
+function detectOutliers(values) {
+  if (!values || values.length < 4) return { outliers: [], q1: null, q3: null, iqr: null };
+  const sorted = [...values].sort((a,b) => a-b);
+  const q1 = sorted[Math.floor(sorted.length * 0.25)];
+  const q3 = sorted[Math.floor(sorted.length * 0.75)];
+  const iqr = q3 - q1;
+  const lowerFence = q1 - 1.5 * iqr;
+  const upperFence = q3 + 1.5 * iqr;
+  const outliers = values.filter(v => v < lowerFence || v > upperFence);
+  return { outliers, q1, q3, iqr, lowerFence, upperFence };
+}
+
+/* سطح ریسک — ایران */
+function calcRiskLevel(LEX8h, LPeak) {
+  if (LPeak != null && LPeak > 140) {
+    return { level: 'critical', label: 'خطر فوری (پیک)', advice: 'تراز پیک > ۱۴۰ dB(C) — توقف فوری و بازطراحی' };
+  }
+  if (LEX8h == null) return { level: 'unknown', label: 'نامشخص', advice: 'داده کافی نیست' };
+  if (LEX8h < 82) return { level: 'safe', label: 'ایمن (زیر حد مراقبت)', advice: 'پایش دوره‌ای سالانه کافی است' };
+  if (LEX8h < 85) return { level: 'warning', label: 'حد مراقبت (اقدام)', advice: 'شروع برنامه حفاظت شنوایی (HCP) — آموزش، ادیومتری، حفاظ شنوایی' };
+  return { level: 'danger', label: 'خطر (بالاتر از حد مجاز)', advice: 'اقدامات کنترل مهندسی اجباری — حفاظ شنوایی و کاهش مواجهه' };
+}
+
+function computeFullAnalysis(values, exposureHours = 8, NRR = null, protectorType = 'plug', instrumentClass = 'type1', LPeak = null) {
+  if (!values || values.length === 0) return null;
+  const logAvg = logarithmicAverage(values);
+  const arithAvg = arithmeticAverage(values);
+  const s = standardDeviation(values);
+  const LEX8h = calcLEX8h(logAvg, exposureHours);
+  const dose = calcNoiseDoseIran(logAvg, exposureHours);
+  const doseOSHA = calcNoiseDoseOSHA(logAvg, exposureHours);
+  const allowedHours = calcAllowedHours(logAvg);
+  const uncertainty = calcUncertainty(values, instrumentClass);
+  const outlierInfo = detectOutliers(values);
+  const protectedLevel = NRR ? calcProtectedLevel(logAvg, NRR, protectorType) : null;
+  const risk = calcRiskLevel(LEX8h, LPeak);
+  return { n: values.length, logAvg, arithAvg, s, LEX8h, dose, doseOSHA, allowedHours, uncertainty, outlierInfo, protectedLevel, risk, min: Math.min(...values), max: Math.max(...values) };
+}
+function calcQualityScore(sheet, stats) {
+  let score = 0, filled = 0;
+  if (sheet.company && sheet.company.trim()) filled++;
+  if (sheet.hall && sheet.hall.trim()) filled++;
+  if (sheet.assessor && sheet.assessor.trim()) filled++;
+  if (sheet.date && isValidJalaliDate(sheet.date)) filled++;
+  if (sheet.time && isValidTime(sheet.time)) filled++;
+  score += Math.round((filled / 5) * 30);
+  if (sheet.calibBefore && sheet.calibAfter) score += 20;
+  else if (sheet.calibBefore || sheet.calibAfter) score += 10;
+  if (stats.filled >= 5) score += 20;
+  else if (stats.filled >= 3) score += 10;
+  if (stats.outliers === 0) score += 15;
+  const envFilled = [sheet.temperature, sheet.humidity, sheet.pressure].filter(v => v && String(v).trim()).length;
+  score += Math.round((envFilled / 3) * 15);
+  return Math.min(100, score);
+}
+
+/* ===== پارسر اعداد فارسی ===== */
+const PERSIAN_DIGITS_WORD = {
+  'صفر':0,'یک':1,'دو':2,'سه':3,'چهار':4,'پنج':5,'شش':6,'هفت':7,'هشت':8,'نه':9,
+  'ده':10,'یازده':11,'دوازده':12,'سیزده':13,'چهارده':14,'پانزده':15,'شانزده':16,'هفده':17,'هجده':18,'نوزده':19,
+  'بیست':20,'سی':30,'چهل':40,'پنجاه':50,'شصت':60,'هفتاد':70,'هشتاد':80,'نود':90,
+  'صد':100,'یکصد':100,'دویست':200,'سیصد':300,'چهارصد':400,'پانصد':500,'ششصد':600,'هفتصد':700,'هشتصد':800,'نهصد':900,
+  'هزار':1000
+};
+const PERSIAN_DECIMAL_WORDS = ['ممیز', 'ممیزی', 'نقطه', 'اعشار', 'نقطه‌'];
+function persianWordToNumber(words) {
+  let total = 0, current = 0, hasAny = false;
+  for (const w of words) {
+    const num = PERSIAN_DIGITS_WORD[w];
+    if (num === undefined) continue;
+    hasAny = true;
+    if (num === 1000) { current = (current === 0 ? 1 : current) * 1000; total += current; current = 0; }
+    else { current += num; }
+  }
+  if (hasAny) return total + current;
+  return null;
+}
+function persianToNumber(text) {
+  if (!text) return null;
+  let t = text.trim().toLowerCase();
+  t = t.replace(/^(عدد|مقدار|میزان|دی\s*بی|دسی\s*بل|دیبی)\s+/g, '');
+  t = t.replace(/\s+(رو|را|بزن|وارد\s*کن|بذار|بگذار)$/g, '');
+  t = t.replace(/[،,؛؛]/g, ' ').replace(/\s+/g, ' ').trim();
+  const pureDigits = toEnDigits(t).trim();
+  if (/^\d+(\.\d+)?$/.test(pureDigits)) return parseFloat(pureDigits);
+  let intPart = t, decPart = null;
+  for (const dw of PERSIAN_DECIMAL_WORDS) {
+    const idx = t.indexOf(dw);
+    if (idx >= 0) { intPart = t.substring(0, idx).trim(); decPart = t.substring(idx + dw.length).trim(); break; }
+  }
+  const parseSection = (str) => {
+    if (!str) return null;
+    str = str.trim();
+    const digits = toEnDigits(str).match(/\d+/);
+    if (digits && !str.match(/[ا-ی]/)) return parseInt(digits[0], 10);
+    const words = str.split(/\s+/).filter(w => w.length > 0);
+    const numWords = [];
+    for (const w of words) {
+      if (PERSIAN_DIGITS_WORD[w] !== undefined) numWords.push(w);
+      else { const d = toEnDigits(w).match(/\d+/); if (d) numWords.push(w); }
+    }
+    const latinDigits = toEnDigits(str).match(/\d+/);
+    const wordResult = persianWordToNumber(numWords);
+    if (wordResult !== null && latinDigits === null) return wordResult;
+    if (latinDigits !== null && wordResult === null) return parseInt(latinDigits[0], 10);
+    if (wordResult !== null && latinDigits !== null) return wordResult + parseInt(latinDigits[0], 10);
+    return null;
+  };
+  const intVal = parseSection(intPart);
+  if (intVal === null) return null;
+  let result = intVal;
+  if (decPart) {
+    const decDigits = toEnDigits(decPart).match(/^\d+/);
+    if (decDigits) result = parseFloat(intVal + '.' + decDigits[0]);
+    else {
+      const decVal = parseSection(decPart);
+      if (decVal !== null && decVal >= 0 && decVal < 100) result = parseFloat(intVal + '.' + String(decVal));
+    }
+  }
+  return result;
+}
+
+/* ===== checkMicPermission ===== */
+async function checkMicPermission() {
+  if (location.protocol === 'file:') return { ok: false, reason: 'file-protocol', message: 'فایل با file:// باز شده. Chrome اجازه میکروفون نمی‌دهد. لطفاً از HTTPS یا localhost استفاده کنید.' };
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return { ok: false, reason: 'insecure-origin', message: 'اتصال امن (HTTPS) یا localhost لازم است. آدرس فعلی: ' + location.origin };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { ok: false, reason: 'no-media-api', message: 'مرورگر از getUserMedia پشتیبانی نمی‌کند.' };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return { ok: false, reason: 'no-speech-api', message: 'مرورگر از تشخیص گفتار پشتیبانی نمی‌کند. Chrome یا Edge.' };
+  try {
+    if (navigator.permissions && navigator.permissions.query) {
+      const status = await navigator.permissions.query({ name: 'microphone' });
+      if (status.state === 'denied') return { ok: false, reason: 'permission-denied', message: 'مجوز میکروفون رد شده. از تنظیمات مرورگر اجازه دهید.' };
+    }
+  } catch(e) {}
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+    return { ok: true, message: 'میکروفون آماده است' };
+  } catch (err) {
+    if (err.name === 'NotAllowedError') return { ok: false, reason: 'not-allowed', message: 'مجوز میکروفون داده نشده — از تنظیمات سایت اجازه دهید.' };
+    if (err.name === 'NotFoundError') return { ok: false, reason: 'not-found', message: 'میکروفونی روی این دستگاه یافت نشد.' };
+    if (err.name === 'NotReadableError') return { ok: false, reason: 'not-readable', message: 'میکروفون توسط برنامه دیگری استفاده می‌شود.' };
+    return { ok: false, reason: 'unknown', message: 'خطای نامشخص: ' + err.name };
+  }
+}
+function showMicError(reason, message) {
+  const reasonEl = $('#micErrorText');
+  if (reasonEl) reasonEl.textContent = message || 'نامشخص';
+  openModal('micHelp');
+}
+
+/* ===== ذخیره‌سازی ===== */
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      sheets: state.sheets, nextSheetNumber: state.nextSheetNumber,
+      activeSheetId: state.activeSheetId, numberingDir: state.numberingDir
+    }));
+    return true;
+  } catch (e) { console.error(e); showToast('خطا در ذخیره‌سازی: ' + e.message, 'error'); return false; }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (d && Array.isArray(d.sheets)) {
+      state.sheets = d.sheets.map(s => ({
+        ...s,
+        manualMode: s.manualMode === true,
+        manualRows: s.manualRows != null ? String(s.manualRows) : '',
+        manualCols: s.manualCols != null ? String(s.manualCols) : '',
+        length: s.length != null ? String(s.length) : '',
+        width: s.width != null ? String(s.width) : '',
+        spacing: s.spacing != null ? String(s.spacing) : String(DEFAULT_SPACING),
+        enterDir: s.enterDir === 'vertical' ? 'vertical' : 'horizontal',
+        values: s.values || {}, notes: s.notes || {}, photos: s.photos || {},
+        company: s.company || '', hall: s.hall || '', assessor: s.assessor || '',
+        date: s.date || todayJalali(), time: s.time || nowTime(),
+        exposureHours: s.exposureHours != null ? s.exposureHours : 8,
+        deviceClass: s.deviceClass || 'type1', strategy: s.strategy || 'task',
+        protectorType: s.protectorType || 'plug',
+        // فیلدهای فرم ص-۱
+        workshopName: s.workshopName || '', employer: s.employer || '', product: s.product || '',
+        shiftType: s.shiftType || 'day', shiftHours: s.shiftHours || '8',
+        totalUnits: s.totalUnits || '', totalWorkers: s.totalWorkers || '',
+        address: s.address || '', phone: s.phone || '', fax: s.fax || '',
+        unitName: s.unitName || '', mainActivity: s.mainActivity || '', sideActivities: s.sideActivities || '',
+        floorMaterial: s.floorMaterial || '', wallMaterial: s.wallMaterial || '', ceilingMaterial: s.ceilingMaterial || '',
+        height: s.height || '', noiseSources: s.noiseSources || '',
+        maintenanceStatus: s.maintenanceStatus || 'good', noiseType: s.noiseType || 'continuous',
+        speechTest: s.speechTest || '', hearingProtectionUsed: s.hearingProtectionUsed === true
+      }));
+      state.nextSheetNumber = d.nextSheetNumber || (d.sheets.length + 1);
+      state.activeSheetId = d.activeSheetId || (d.sheets[0]?.id ?? null);
+      state.numberingDir = d.numberingDir === 'horizontal' ? 'horizontal' : 'vertical';
+      return true;
+    }
+  } catch (e) { console.error(e); }
+  return false;
+}
+function saveTheme(t) { try { localStorage.setItem(THEME_KEY, t); } catch(e){} }
+function loadTheme() { try { return localStorage.getItem(THEME_KEY) || 'light'; } catch(e){ return 'light'; } }
+function saveNotes() { try { localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes)); } catch(e){} }
+function loadNotes() {
+  try {
+    const raw = localStorage.getItem(NOTES_KEY);
+    if (raw) state.notes = JSON.parse(raw) || [];
+    if (state.notes.length === 0) {
+      const first = { id: uid(), title: 'یادداشت اول', content: '', createdAt: Date.now(), updatedAt: Date.now() };
+      state.notes = [first]; state.activeNoteId = first.id; saveNotes();
+    } else { state.activeNoteId = state.notes[0].id; }
+  } catch(e){ state.notes = []; }
+}
+function addAuditLog(action, detail) {
+  const entry = { time: new Date().toISOString(), action, detail };
+  state.auditLog.push(entry);
+  if (state.auditLog.length > 500) state.auditLog.shift();
+  try { localStorage.setItem(AUDIT_KEY, JSON.stringify(state.auditLog)); } catch(e){}
+}
+function loadAuditLog() {
+  try { const raw = localStorage.getItem(AUDIT_KEY); if (raw) state.auditLog = JSON.parse(raw) || []; } catch(e){ state.auditLog = []; }
+}
+
+/* ===== Undo/Redo ===== */
+let undoDebounceTimer = null;
+function snapshotState() {
+  return JSON.stringify({
+    sheets: state.sheets.map(s => ({
+      id: s.id, number: s.number, company: s.company, hall: s.hall, assessor: s.assessor,
+      date: s.date, time: s.time, length: s.length, width: s.width, spacing: s.spacing,
+      manualMode: s.manualMode, manualRows: s.manualRows, manualCols: s.manualCols,
+      values: s.values, notes: s.notes, confirmed: s.confirmed, enterDir: s.enterDir,
+      strategy: s.strategy, deviceModel: s.deviceModel, deviceSerial: s.deviceSerial,
+      deviceClass: s.deviceClass, calibBefore: s.calibBefore, calibAfter: s.calibAfter,
+      calibDate: s.calibDate, temperature: s.temperature, humidity: s.humidity,
+      pressure: s.pressure, windSpeed: s.windSpeed, exposureHours: s.exposureHours,
+      NRR: s.NRR, protectorType: s.protectorType, LPeak: s.LPeak, HEG: s.HEG,
+      workshopName: s.workshopName, employer: s.employer, product: s.product,
+      shiftType: s.shiftType, shiftHours: s.shiftHours, totalUnits: s.totalUnits, totalWorkers: s.totalWorkers,
+      address: s.address, phone: s.phone, fax: s.fax, unitName: s.unitName, mainActivity: s.mainActivity,
+      sideActivities: s.sideActivities, floorMaterial: s.floorMaterial, wallMaterial: s.wallMaterial,
+      ceilingMaterial: s.ceilingMaterial, height: s.height, noiseSources: s.noiseSources,
+      maintenanceStatus: s.maintenanceStatus, noiseType: s.noiseType, speechTest: s.speechTest,
+      hearingProtectionUsed: s.hearingProtectionUsed
+    })),
+    nextSheetNumber: state.nextSheetNumber,
+    activeSheetId: state.activeSheetId
+  });
+}
+function pushUndo() {
+  const snap = snapshotState();
+  if (state.undoStack.length > 0 && state.undoStack[state.undoStack.length - 1] === snap) return;
+  state.undoStack.push(snap);
+  if (state.undoStack.length > 50) state.undoStack.shift();
+  state.redoStack = [];
+  updateUndoBadge();
+}
+function pushUndoDebounced() {
+  clearTimeout(undoDebounceTimer);
+  undoDebounceTimer = setTimeout(() => { pushUndo(); }, 800);
+}
+function restoreFromSnapshot(snap) {
+  const d = JSON.parse(snap);
+  state.sheets = d.sheets;
+  state.nextSheetNumber = d.nextSheetNumber;
+  state.activeSheetId = d.activeSheetId;
+  if (!getSheet(state.activeSheetId)) state.activeSheetId = state.sheets[0]?.id ?? null;
+  saveState();
+  renderSheetsTab();
+  renderResultsTab();
+  if ($('#tab-dashboard')?.classList.contains('active')) renderDashboard();
+  if ($('#tab-calculations')?.classList.contains('active')) renderCalculationsTab();
+}
+function undo() {
+  if (state.undoStack.length === 0) { showToast('چیزی برای بازگردانی نیست', 'info'); return; }
+  state.redoStack.push(snapshotState());
+  const prev = state.undoStack.pop();
+  restoreFromSnapshot(prev);
+  updateUndoBadge();
+  showToast('بازگردانی شد', 'info');
+}
+function redo() {
+  if (state.redoStack.length === 0) { showToast('چیزی برای تکرار نیست', 'info'); return; }
+  state.undoStack.push(snapshotState());
+  const next = state.redoStack.pop();
+  restoreFromSnapshot(next);
+  updateUndoBadge();
+  showToast('تکرار شد', 'info');
+}
+function updateUndoBadge() {
+  const u = $('#undoCount'), r = $('#redoCount');
+  if (u) { if (state.undoStack.length > 0) { u.textContent = toFaDigits(state.undoStack.length); u.hidden = false; } else u.hidden = true; }
+  if (r) { if (state.redoStack.length > 0) { r.textContent = toFaDigits(state.redoStack.length); r.hidden = false; } else r.hidden = true; }
+}
+
+/* ===== Toast ===== */
+let toastTimer = null;
+function showToast(msg, type = 'info', dur = 2800) {
+  const el = $('#toast'); if (!el) return;
+  el.textContent = msg; el.className = 'toast ' + type; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, dur);
+}
+let voiceToastTimer = null;
+function showVoiceToast(msg, dur = 3000, type = 'info') {
+  const el = $('#voiceToast'), t = $('#voiceToastText');
+  if (!el || !t) return;
+  t.textContent = msg;
+  el.classList.remove('error-voice', 'success-voice');
+  if (type === 'error') el.classList.add('error-voice');
+  else if (type === 'success') el.classList.add('success-voice');
+  el.hidden = false;
+  clearTimeout(voiceToastTimer);
+  voiceToastTimer = setTimeout(() => { el.hidden = true; }, dur);
+}
+function hideVoiceToast() { const el = $('#voiceToast'); if (el) el.hidden = true; }
+function openModal(n) { const m = $('#' + n + 'Modal'); if (m) m.hidden = false; }
+function closeModal(n) { const m = $('#' + n + 'Modal'); if (m) m.hidden = true; }
+
+/* ===== محاسبه ابعاد ===== */
+function calcStationsFromDimensions(L0, W0, sp0) {
+  const L = Math.max(0, Number(L0) || 0);
+  const W = Math.max(0, Number(W0) || 0);
+  const sp = Math.max(MIN_SPACING, Math.min(MAX_SPACING, Number(sp0) || DEFAULT_SPACING));
+  if (L <= 0 || W <= 0) return { rows: 0, cols: 0, spacing: sp };
+  const rows = Math.max(1, Math.ceil(L / sp) + 1);
+  const cols = Math.max(1, Math.ceil(W / sp) + 1);
+  return { rows, cols, spacing: sp };
+}
+function resolveSheetDimensions(sheet) {
+  if (sheet.manualMode) {
+    const r = parseInt(toEnDigits(sheet.manualRows), 10);
+    const c = parseInt(toEnDigits(sheet.manualCols), 10);
+    if (isFinite(r) && r > 0 && isFinite(c) && c > 0) {
+      return { rows: Math.min(r, 60), cols: Math.min(c, 60), source: 'manual' };
+    }
+    if (sheet.length && sheet.width) {
+      const auto = calcStationsFromDimensions(sheet.length, sheet.width, sheet.spacing);
+      if (auto.rows > 0 && auto.cols > 0) return { rows: auto.rows, cols: auto.cols, source: 'auto-fallback', spacing: auto.spacing };
+    }
+    return { rows: 0, cols: 0, source: 'manual-empty' };
+  }
+  const auto = calcStationsFromDimensions(sheet.length, sheet.width, sheet.spacing);
+  return { rows: auto.rows, cols: auto.cols, source: 'auto', spacing: auto.spacing };
+}
+
+/* ===== اعتبارسنجی dB ===== */
+function validateDbValue(raw) {
+  if (raw == null) return { valid: false, empty: true, dot: false, value: null };
+  const s = toEnDigits(String(raw)).trim();
+  if (s === '') return { valid: false, empty: true, dot: false, value: null };
+  if (s === '.' || s === '·' || s === '•') return { valid: true, empty: false, dot: true, value: null };
+  if (!/^\d+(\.\d+)?$/.test(s)) return { valid: false, empty: false, dot: false, value: null };
+  const num = parseFloat(s);
+  if (isNaN(num) || num < DB_MIN || num > DB_MAX) return { valid: false, empty: false, dot: false, value: null };
+  return { valid: true, empty: false, dot: false, value: num };
+}
+function dbLevelClass(raw) {
+  const v = validateDbValue(raw);
+  if (v.dot) return 'dot';
+  if (v.empty) return '';
+  if (!v.valid) return 'invalid';
+  if (v.value < 82) return 'low';
+  if (v.value < 85) return 'medium';
+  return 'high';
+}
+function getBoxNumber(r, c, rows, cols, numDir) {
+  if (numDir === 'vertical') return c * rows + r + 1;
+  return r * cols + c + 1;
+}
+
+/* ===== ساخت برگه ===== */
+function createSheet(inheritFrom = null, insertAtIndex = null) {
+  const id = uid();
+  const src = inheritFrom ? getSheet(inheritFrom) : null;
+  const number = state.nextSheetNumber++;
+  const s = {
+    id, number,
+    company: src ? src.company : '', hall: src ? src.hall : '', assessor: src ? src.assessor : '',
+    date: todayJalali(), time: nowTime(),
+    length: '', width: '', spacing: String(DEFAULT_SPACING),
+    manualMode: false, manualRows: '', manualCols: '',
+    values: {}, notes: {}, photos: {},
+    confirmed: false, enterDir: 'horizontal', strategy: 'task',
+    deviceModel: '', deviceSerial: '', deviceClass: 'type1',
+    calibBefore: '', calibAfter: '', calibDate: '',
+    temperature: '', humidity: '', pressure: '', windSpeed: '',
+    exposureHours: 8, NRR: '', protectorType: 'plug', LPeak: '', HEG: '',
+    // فیلدهای فرم ص-۱
+    workshopName: '', employer: '', product: '',
+    shiftType: 'day', shiftHours: '8', totalUnits: '', totalWorkers: '',
+    address: '', phone: '', fax: '',
+    unitName: '', mainActivity: '', sideActivities: '',
+    floorMaterial: '', wallMaterial: '', ceilingMaterial: '', height: '',
+    noiseSources: '', maintenanceStatus: 'good', noiseType: 'continuous',
+    speechTest: '', hearingProtectionUsed: false,
+    createdAt: Date.now()
+  };
+  if (insertAtIndex != null && insertAtIndex >= 0 && insertAtIndex <= state.sheets.length) {
+    state.sheets.splice(insertAtIndex, 0, s);
+  } else { state.sheets.push(s); }
+  renumberSheets();
+  state.activeSheetId = id;
+  addAuditLog('create_sheet', `برگه ${number} ایجاد شد`);
+  saveState();
+  return s;
+}
+function renumberSheets() { state.sheets.forEach((s, idx) => { s.number = idx + 1; }); }
+function getSheet(id) { return state.sheets.find(s => s.id === id); }
+function getActiveSheet() { return getSheet(state.activeSheetId); }
+
+function computeSheetStats(sheet) {
+  const dims = resolveSheetDimensions(sheet);
+  const vals = [];
+  let dots = 0, blanks = 0, invalid = 0;
+  const total = dims.rows * dims.cols;
+  for (let r = 0; r < dims.rows; r++) {
+    for (let c = 0; c < dims.cols; c++) {
+      const v = validateDbValue(sheet.values[r+'-'+c]);
+      if (v.empty) blanks++;
+      else if (v.dot) dots++;
+      else if (v.valid) vals.push(v.value);
+      else invalid++;
+    }
+  }
+  const outlierInfo = detectOutliers(vals);
+  const score = calcQualityScore(sheet, { filled: vals.length, outliers: outlierInfo.outliers.length });
+  const full = vals.length > 0 ? computeFullAnalysis(
+    vals,
+    parseFloat(toEnDigits(sheet.exposureHours)) || 8,
+    sheet.NRR ? parseFloat(toEnDigits(sheet.NRR)) : null,
+    sheet.protectorType || 'plug',
+    sheet.deviceClass || 'type1',
+    sheet.LPeak ? parseFloat(toEnDigits(sheet.LPeak)) : null
+  ) : null;
+  return {
+    total, filled: vals.length, dots, blanks, invalid,
+    outliers: outlierInfo.outliers.length, outlierInfo,
+    logAvg: full ? full.logAvg : null, arithAvg: full ? full.arithAvg : null,
+    LEX8h: full ? full.LEX8h : null, dose: full ? full.dose : null, doseOSHA: full ? full.doseOSHA : null,
+    allowedHours: full ? full.allowedHours : null,
+    uncertainty: full ? full.uncertainty : null, protectedLevel: full ? full.protectedLevel : null,
+    risk: full ? full.risk : { level: 'unknown', label: 'نامشخص', advice: 'داده کافی نیست' },
+    min: vals.length ? Math.min(...vals) : null, max: vals.length ? Math.max(...vals) : null,
+    score, values: vals
+  };
+}
+
+/* ===== نام فایل modal ===== */
+function askFileName(defaultName, extension, callback) {
+  state.fileNameCallback = callback;
+  state.fileNameDefault = defaultName || 'file';
+  state.fileNameExtension = extension || '.txt';
+  const input = $('#fileNameInput'), hint = $('#fileNameExtHint'), title = $('#fileNameModalTitle');
+  if (input) input.value = defaultName || 'file';
+  if (hint) hint.textContent = extension || '';
+  if (title) title.textContent = 'ذخیره ' + (extension || '').replace('.', '').toUpperCase();
+  openModal('fileName');
+  setTimeout(() => { if (input) { input.focus(); input.select(); } }, 150);
+}
+function confirmFileName() {
+  const input = $('#fileNameInput');
+  if (!input) return;
+  let name = input.value.trim();
+  if (!name) { showToast('نام فایل را وارد کنید', 'error'); return; }
+  name = name.replace(/[<>:"/\\|?*]/g, '_');
+  const finalName = name + state.fileNameExtension;
+  closeModal('fileName');
+  const cb = state.fileNameCallback;
+  state.fileNameCallback = null;
+  if (cb) cb(finalName);
+}
+/* ===== رندر تب برگه‌ها ===== */
+function renderSheetsTab() {
+    const c = $('#sheetsContainer');
+    if (!c) return;
+    if (state.sheets.length === 0) {
+      c.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><h3>هنوز برگه‌ای ایجاد نشده است</h3><p>روی دکمه «افزودن برگه» کلیک کنید.</p></div>`;
+      return;
+    }
+    const filter = (state.sheetFilter || '').toLowerCase().trim();
+    const filtered = filter ? state.sheets.filter(s => `برگه ${s.number} ${s.company || ''} ${s.hall || ''}`.toLowerCase().includes(filter)) : state.sheets;
+    let tabsHtml = '<button class="insert-here-btn" data-insert-at="0" title="افزودن در ابتدا">+</button>';
+    filtered.forEach((s) => {
+      const idx = state.sheets.indexOf(s);
+      const a = s.id === state.activeSheetId ? ' active' : '';
+      const d = resolveSheetDimensions(s);
+      const tabText = `برگه ${toFaDigits(s.number)}${s.company ? ' — ' + s.company : ''}${s.hall ? ' — ' + s.hall : ''}`;
+      tabsHtml += `<div class="sheet-tab${a}" data-sheet-id="${s.id}" title="${escapeHtml(tabText)}"><span class="drag-handle" data-drag-handle="${s.id}" draggable="true">⋮⋮</span><span class="tab-text">${escapeHtml(tabText)}</span><span class="badge">${toFaDigits(d.rows * d.cols)}</span></div>`;
+      tabsHtml += `<button class="insert-here-btn" data-insert-at="${idx+1}" title="افزودن بعد از برگه ${toFaDigits(s.number)}">+</button>`;
+    });
+    const active = getActiveSheet();
+    const activeHtml = active ? renderSheetCard(active) : '';
+    c.innerHTML = `<div class="sheet-tabs-bar no-print"><div class="sheet-tabs">${tabsHtml}</div></div>${activeHtml}`;
+  }
+  
+  /* ===== رندر کارت برگه ===== */
+  function renderSheetCard(sheet) {
+    const dims = resolveSheetDimensions(sheet);
+    const stats = computeSheetStats(sheet);
+    const cb = sheet.confirmed
+      ? '<span style="background:var(--success-l);color:var(--success-d);padding:5px 12px;border-radius:20px;font-size:10px;font-weight:800">✅ تأیید شده</span>'
+      : '<span style="background:#fef3c7;color:#92400e;padding:5px 12px;border-radius:20px;font-size:10px;font-weight:800">⏳ در انتظار</span>';
+    const pct = stats.total > 0 ? Math.round((stats.filled + stats.dots) / stats.total * 100) : 0;
+    const bubbleText = `برگه ${toFaDigits(sheet.number)}${sheet.company ? ' — ' + sheet.company : ''}${sheet.hall ? ' — ' + sheet.hall : ''}`;
+    const micActive = state.voiceActive && state.voiceMode === 'db';
+  
+    return `<div class="sheet-card" data-sheet-card="${sheet.id}">
+      <div class="sheet-header">
+        <h2><span>📄</span><span style="overflow:hidden;text-overflow:ellipsis;max-width:280px" title="${escapeHtml(bubbleText)}">${escapeHtml(bubbleText)}</span>${cb}<span style="font-size:10px;color:var(--muted);font-weight:600">تکمیل: ${toFaDigits(pct)}٪</span></h2>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" data-action="duplicate-sheet" data-sheet-id="${sheet.id}">📑 کپی</button>
+          <button class="btn btn-danger-outline btn-sm" data-action="delete-sheet" data-sheet-id="${sheet.id}">🗑️ حذف</button>
+        </div>
+      </div>
+      <div class="sheet-body">
+        <div style="padding:8px 12px;background:var(--primary-l);color:var(--primary-d);border-radius:9px;font-size:11px;margin-bottom:12px;border-right:4px solid var(--primary);line-height:1.7">
+          💡 فیلدهای ستاره‌دار الزامی. برای خالی، نقطه <strong>.</strong>. با Enter به باکس بعدی. با 🎤 تایپ صوتی. استاندارد: ایران (حد مراقبت ۸۲ — حد مجاز ۸۵ dB).
+        </div>
+  
+        <div class="section-title"><span class="num">۱</span><span>اطلاعات عمومی (الزامی)</span></div>
+        <div class="form-grid">
+          ${renderInputField('company','نام شرکت / محل',sheet.company,true,sheet.id)}
+          ${renderInputField('hall','نام / شماره سالن',sheet.hall,true,sheet.id)}
+          ${renderInputField('assessor','نام ارزیاب',sheet.assessor,true,sheet.id)}
+          ${renderInputField('date','تاریخ (شمسی)',sheet.date,true,sheet.id,'text','1403/09/15')}
+          ${renderInputField('time','ساعت',sheet.time,true,sheet.id,'text','14:30')}
+        </div>
+  
+        <details class="accordion"><summary>🏭 اطلاعات کارگاه (فرم ص-۱)</summary><div class="accordion-body"><div class="form-grid">
+          ${renderInputField('workshopName','نام کارگاه',sheet.workshopName || '',false,sheet.id)}
+          ${renderInputField('employer','نام کارفرما',sheet.employer || '',false,sheet.id)}
+          ${renderInputField('product','محصول نهایی',sheet.product || '',false,sheet.id)}
+          ${renderSelectField('shiftType','شیفت کاری',sheet.shiftType || 'day',[['day','صبح‌کار'],['evening','عصرکار'],['night','شب‌کار'],['rotating','نوبت‌کار']],sheet.id)}
+          ${renderInputField('shiftHours','مدت شیفت (ساعت)',sheet.shiftHours || '8',false,sheet.id,'number')}
+          ${renderInputField('totalUnits','تعداد واحدها',sheet.totalUnits || '',false,sheet.id,'number')}
+          ${renderInputField('totalWorkers','تعداد شاغلین',sheet.totalWorkers || '',false,sheet.id,'number')}
+          ${renderInputField('address','آدرس',sheet.address || '',false,sheet.id)}
+          ${renderInputField('phone','تلفن',sheet.phone || '',false,sheet.id)}
+        </div></div></details>
+  
+        <details class="accordion"><summary>🔧 اطلاعات واحد و منابع صدا</summary><div class="accordion-body"><div class="form-grid">
+          ${renderInputField('unitName','نام واحد',sheet.unitName || '',false,sheet.id)}
+          ${renderInputField('mainActivity','فعالیت اصلی',sheet.mainActivity || '',false,sheet.id)}
+          ${renderInputField('sideActivities','فعالیت‌های جنبی',sheet.sideActivities || '',false,sheet.id)}
+          ${renderInputField('height','ارتفاع سالن (متر)',sheet.height || '',false,sheet.id,'number')}
+          ${renderInputField('floorMaterial','جنس کف',sheet.floorMaterial || '',false,sheet.id)}
+          ${renderInputField('wallMaterial','جنس دیوار',sheet.wallMaterial || '',false,sheet.id)}
+          ${renderInputField('ceilingMaterial','جنس سقف',sheet.ceilingMaterial || '',false,sheet.id)}
+          ${renderInputField('noiseSources','منابع صدا',sheet.noiseSources || '',false,sheet.id)}
+          ${renderSelectField('maintenanceStatus','وضعیت نگهداری',sheet.maintenanceStatus || 'good',[['good','خوب'],['fair','متوسط'],['poor','ضعیف']],sheet.id)}
+          ${renderSelectField('noiseType','نوع صدا',sheet.noiseType || 'continuous',[['continuous','پیوسته'],['impulse','ضربه‌ای'],['mixed','توأم']],sheet.id)}
+          ${renderSelectField('speechTest','تست مکالمه ۱ متری',sheet.speechTest || '',[['','—'],['easy','به راحتی'],['shout','باید فریاد زد'],['none','شنیده نمی‌شود']],sheet.id)}
+        </div></div></details>
+  
+        <details class="accordion"><summary>🔧 تجهیزات و کالیبراسیون</summary><div class="accordion-body"><div class="form-grid">
+          ${renderInputField('deviceModel','مدل دستگاه',sheet.deviceModel || '',false,sheet.id,'text','SLM-1352')}
+          ${renderInputField('deviceSerial','شماره سریال',sheet.deviceSerial || '',false,sheet.id)}
+          ${renderSelectField('deviceClass','کلاس دستگاه',sheet.deviceClass || 'type1',[['type1','Type 1'],['type2','Type 2']],sheet.id)}
+          ${renderInputField('calibBefore','کالیبراسیون قبل (dB)',sheet.calibBefore || '',false,sheet.id,'number','94.0')}
+          ${renderInputField('calibAfter','کالیبراسیون بعد (dB)',sheet.calibAfter || '',false,sheet.id,'number','94.0')}
+        </div></div></details>
+  
+        <details class="accordion"><summary>🌡️ شرایط محیطی</summary><div class="accordion-body"><div class="form-grid">
+          ${renderInputField('temperature','دما (°C)',sheet.temperature || '',false,sheet.id,'number')}
+          ${renderInputField('humidity','رطوبت (٪)',sheet.humidity || '',false,sheet.id,'number')}
+          ${renderInputField('pressure','فشار (kPa)',sheet.pressure || '',false,sheet.id,'number')}
+          ${renderInputField('windSpeed','سرعت باد (m/s)',sheet.windSpeed || '',false,sheet.id,'number')}
+        </div></div></details>
+  
+        <details class="accordion"><summary>⏱️ مواجهه، حفاظ و گروه</summary><div class="accordion-body"><div class="form-grid">
+          ${renderInputField('exposureHours','مدت مواجهه (ساعت)',sheet.exposureHours || '8',true,sheet.id,'number','8')}
+          ${renderInputField('HEG','گروه مواجهه همگن',sheet.HEG || '',false,sheet.id,'text','خط تولید')}
+          ${renderSelectField('strategy','استراتژی',sheet.strategy || 'task',[['task','وظیفه‌محور'],['job','شغل‌محور'],['full-day','تمام‌روز']],sheet.id)}
+          ${renderInputField('NRR','NRR حفاظ',sheet.NRR || '',false,sheet.id,'number','25')}
+          ${renderSelectField('protectorType','نوع حفاظ',sheet.protectorType || 'plug',[['plug','گوشی'],['muff','گوش‌بند'],['combo','ترکیبی']],sheet.id)}
+          ${renderInputField('LPeak','L_peak (dB C)',sheet.LPeak || '',false,sheet.id,'number')}
+        </div></div></details>
+  
+        <div class="section-title"><span class="num">۵</span><span>ابعاد سالن و ایستگاه‌ها</span></div>
+        <div class="mode-toggle">
+          <label><input type="radio" name="mode-${sheet.id}" value="auto" data-mode-sheet="${sheet.id}" ${!sheet.manualMode?'checked':''}> محاسبه خودکار</label>
+          <label><input type="radio" name="mode-${sheet.id}" value="manual" data-mode-sheet="${sheet.id}" ${sheet.manualMode?'checked':''}> تعیین دستی</label>
+        </div>
+        ${sheet.manualMode ? `
+          <div class="station-config">
+            <div class="config-item"><label>ردیف (طول)</label><input type="number" min="1" max="60" data-field="manualRows" data-sheet-id="${sheet.id}" value="${escapeHtml(sheet.manualRows)}"></div>
+            <div class="config-item"><label>ستون (عرض)</label><input type="number" min="1" max="60" data-field="manualCols" data-sheet-id="${sheet.id}" value="${escapeHtml(sheet.manualCols)}"></div>
+          </div>
+        ` : `
+          <div class="station-config">
+            <div class="config-item"><label>طول (متر)</label><input type="number" min="0" step="0.1" data-field="length" data-sheet-id="${sheet.id}" value="${escapeHtml(sheet.length)}" placeholder="12"></div>
+            <div class="config-item"><label>عرض (متر)</label><input type="number" min="0" step="0.1" data-field="width" data-sheet-id="${sheet.id}" value="${escapeHtml(sheet.width)}" placeholder="8"></div>
+            <div class="config-item"><label>فاصله (۲-۱۰م)</label><input type="number" min="2" max="10" step="0.5" data-field="spacing" data-sheet-id="${sheet.id}" value="${escapeHtml(sheet.spacing)}"></div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);background:var(--bg2);padding:8px;border-radius:7px;margin-top:8px;line-height:1.7;border-right:3px solid var(--muted2)">
+            <strong>مبنای:</strong> ردیف = ⌈طول ÷ فاصله⌉ + ۱، ستون = ⌈عرض ÷ فاصله⌉ + ۱
+          </div>
+        `}
+  
+        ${dims.rows > 0 && dims.cols > 0 ? `
+          <div class="station-info">
+            <span class="chip">${toFaDigits(dims.rows)} ردیف</span>
+            <span class="chip">${toFaDigits(dims.cols)} ستون</span>
+            <span class="chip">${toFaDigits(dims.rows * dims.cols)} ایستگاه</span>
+            <span class="chip">${dims.source === 'manual' ? 'دستی' : dims.source === 'auto-fallback' ? 'خودکار (بازیابی)' : 'خودکار'}</span>
+          </div>
+  
+          <div class="section-title"><span class="num">۶</span><span>ثبت مقادیر dB</span></div>
+          <div class="enter-dir-toggle">
+            <span class="dir-label">جهت Enter:</span>
+            <div class="dir-group">
+              <button class="dir-btn ${sheet.enterDir === 'vertical' ? 'active' : ''}" data-enterdir="vertical" data-sheet-id="${sheet.id}">⬇ عمودی</button>
+              <button class="dir-btn ${sheet.enterDir === 'horizontal' ? 'active' : ''}" data-enterdir="horizontal" data-sheet-id="${sheet.id}">⬅ افقی</button>
+            </div>
+            <button class="mic-main-btn ${micActive ? 'active' : ''}" data-mic-main="${sheet.id}" title="تایپ صوتی در سلول‌ها"><span class="mic-icon">🎤</span><span>تایپ صوتی</span></button>
+            <button class="btn btn-secondary btn-sm" data-fullscreen="${sheet.id}" style="margin-right:auto" title="تمام‌صفحه">⛶ تمام‌صفحه</button>
+          </div>
+  
+          <div class="grid-wrapper" data-grid-wrapper="${sheet.id}">
+            <div class="fs-toolbar">
+              <button class="fs-mic ${micActive ? 'active' : ''}" data-mic-main="${sheet.id}" title="تایپ صوتی">🎤 میکروفون</button>
+              <button class="fs-rotate" data-fs-rotate="1" title="چرخش صفحه">🔄 چرخش</button>
+              <button class="fs-exit" data-fs-exit="1" title="خروج">✕ خروج</button>
+            </div>
+            <div class="station-grid" style="--cols:${dims.cols};grid-template-columns: repeat(${dims.cols}, var(--cell-min));">${renderStationGrid(sheet, dims.rows, dims.cols)}</div>
+          </div>
+          ${renderStatsBox(stats)}
+  
+          <div class="photo-section">
+            <h4>📷 تصاویر محل اندازه‌گیری</h4>
+            <div class="photo-grid">
+              ${Object.entries(sheet.photos || {}).map(([pid, p]) => `<div class="photo-thumb"><img src="${p.data}" alt=""><button class="del-photo" data-del-photo="${pid}" data-sheet-id="${sheet.id}">✕</button></div>`).join('')}
+              <button class="photo-add" data-add-photo="${sheet.id}" title="افزودن عکس">📷</button>
+              <input type="file" accept="image/*" capture="environment" data-photo-input="${sheet.id}" hidden>
+            </div>
+          </div>
+        ` : `<div style="padding:10px 14px;background:var(--danger-l);color:var(--danger-d);border-radius:8px;margin-top:10px;border-right:4px solid var(--danger);font-size:12px">⚠️ ابعاد سالن را وارد کنید یا حالت دستی را انتخاب کنید.</div>`}
+      </div>
+      <div style="padding:12px 16px;background:var(--card2);border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        ${cb}
+        <div style="flex:1"></div>
+        <button class="btn btn-secondary btn-sm" data-action="reset-sheet" data-sheet-id="${sheet.id}">♻️ بازنشانی</button>
+        <button class="btn btn-success" data-action="confirm-sheet" data-sheet-id="${sheet.id}">✅ تأیید برگه</button>
+      </div>
+    </div>`;
+  }
+  
+  function renderInputField(field, label, value, req, sheetId, type = 'text', ph = '') {
+    return `<div class="form-group"><label>${label} ${req ? '<span style="color:var(--danger)">*</span>' : ''}</label><input type="${type}" data-field="${field}" data-sheet-id="${sheetId}" value="${escapeHtml(value)}" placeholder="${ph}" autocomplete="off" ${type==='number'?'step="any"':''}></div>`;
+  }
+  function renderSelectField(field, label, value, options, sheetId) {
+    return `<div class="form-group"><label>${label}</label><select data-field="${field}" data-sheet-id="${sheetId}">${options.map(([v,l]) => `<option value="${v}" ${value===v?'selected':''}>${l}</option>`).join('')}</select></div>`;
+  }
+  
+  /* ===== رندر شبکه ===== */
+  function renderStationGrid(sheet, rows, cols) {
+    let h = '';
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const key = r + '-' + c;
+        const raw = sheet.values[key] || '';
+        const v = validateDbValue(raw);
+        const bn = getBoxNumber(r, c, rows, cols, state.numberingDir);
+        const note = (sheet.notes && sheet.notes[key]) || '';
+        const hasNote = note.trim().length > 0;
+        let displayValue = raw;
+        if (v.dot) displayValue = hasNote ? note : 'بدون اندازه‌گیری';
+        const cls = 'db-input ' + dbLevelClass(raw);
+        h += `<div class="station-box">
+          <span class="box-label"><span class="sheet-num">${toFaDigits(sheet.number)}</span><span class="dash">-</span><span class="box-num">${toFaDigits(bn)}</span></span>
+          <input type="text" inputmode="decimal" class="${cls}" data-db="1" data-sheet-id="${sheet.id}" data-r="${r}" data-c="${c}" value="${escapeHtml(displayValue)}" placeholder="—" autocomplete="off">
+          <div class="note-wrapper">
+            <button class="note-toggle ${hasNote ? 'has-note' : ''}" data-note-toggle="${key}" data-sheet-id="${sheet.id}" title="یادداشت">${hasNote ? '📝' : '+'}</button>
+            <div class="note-panel" data-note-panel="${key}" data-sheet-id="${sheet.id}" ${hasNote ? '' : 'hidden'}>
+              <textarea data-note="${key}" data-sheet-id="${sheet.id}" placeholder="یادداشت..." rows="2">${escapeHtml(note)}</textarea>
+            </div>
+          </div>
+        </div>`;
+      }
+    }
+    return h;
+  }
+  
+  function renderStatsBox(st) {
+    const fmt = v => v == null ? '—' : toFaDigits(v.toFixed ? v.toFixed(1) : v);
+    const risk = st.risk || { label: '—' };
+    const riskCls = st.risk ? st.risk.level : 'unknown';
+    return `<div class="stats-box">
+      <div class="stat"><span class="stat-label">کل</span><span class="stat-value">${toFaDigits(st.total)}</span></div>
+      <div class="stat"><span class="stat-label">ثبت</span><span class="stat-value success">${toFaDigits(st.filled)}</span></div>
+      <div class="stat"><span class="stat-label">نقطه</span><span class="stat-value">${toFaDigits(st.dots)}</span></div>
+      <div class="stat"><span class="stat-label">خالی</span><span class="stat-value danger">${toFaDigits(st.blanks)}</span></div>
+      <div class="stat"><span class="stat-label">L<sub>Aeq</sub></span><span class="stat-value">${fmt(st.logAvg)}</span></div>
+      <div class="stat"><span class="stat-label">L<sub>EX,8h</sub></span><span class="stat-value">${fmt(st.LEX8h)}</span></div>
+      <div class="stat"><span class="stat-label">دوز</span><span class="stat-value ${st.dose > 100 ? 'danger' : 'success'}">${fmt(st.dose)}</span></div>
+      <div class="stat"><span class="stat-label">زمان مجاز</span><span class="stat-value">${st.allowedHours != null ? toFaDigits(st.allowedHours.toFixed(1)) + ' ساعت' : '—'}</span></div>
+      <div class="stat"><span class="stat-label">ریسک</span><span class="stat-value"><span class="badge-lvl ${riskCls}">${risk.label}</span></span></div>
+    </div>
+    <div class="quality-bar">
+      <span style="font-size:10px;color:var(--muted);font-weight:700">کیفیت:</span>
+      <div class="bar-bg"><div class="bar-fill" style="width:${st.score}%"></div></div>
+      <span class="bar-value" style="color:${st.score>=70?'var(--success-d)':st.score>=40?'var(--warning)':'var(--danger-d)'}">${toFaDigits(st.score)}</span>
+    </div>`;
+  }
+  
+  /* ===== تایپ صوتی — نسخه اصلاح‌شده ===== */
+  async function startVoiceTyping(targetInput, voiceBtn, mode = 'db') {
+    const check = await checkMicPermission();
+    if (!check.ok) {
+      state.voiceTargetInput = targetInput;
+      state.voiceMode = mode;
+      showMicError(check.reason, check.message);
+      return;
+    }
+    if (state.voiceActive) {
+      state.voiceTargetInput = targetInput;
+      state.voiceMode = mode;
+      if (targetInput && targetInput.focus) { try { targetInput.focus(); targetInput.select && targetInput.select(); } catch(e){} }
+      return;
+    }
+    state.voiceActive = true;
+    state.voiceTargetInput = targetInput;
+    state.voiceMode = mode;
+    state.lastFocusedDb = targetInput && targetInput.matches && targetInput.matches('input[data-db]') ? targetInput : null;
+    state.voiceLastFinalText = '';
+    state.voiceLastFinalTime = 0;
+    $$('[data-mic-main]').forEach(b => b.classList.add('active'));
+    const noteVoiceBtn = document.getElementById('noteVoiceBtn');
+    if (noteVoiceBtn) noteVoiceBtn.classList.add('recording');
+  
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    let restarting = false;
+    let lastActivity = Date.now();
+    let interimBuffer = '';
+    let consecutiveErrors = 0;
+  
+    function createAndStart() {
+      if (!state.voiceActive) return;
+      rec = new SR();
+      rec.lang = 'fa-IR';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+  
+      rec.onstart = () => { consecutiveErrors = 0; lastActivity = Date.now(); };
+  
+      rec.onresult = (event) => {
+        lastActivity = Date.now();
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript.trim();
+          if (!transcript) continue;
+          if (event.results[i].isFinal) {
+            const fullText = (interimBuffer && !transcript.includes(interimBuffer) ? interimBuffer + ' ' + transcript : transcript).trim();
+            interimBuffer = '';
+            showVoiceToast('🎤 ' + fullText, 2000);
+            routeVoiceCommand(fullText);
+          } else { interimBuffer = transcript; }
+        }
+      };
+  
+      rec.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          showMicError('not-allowed', 'مجوز میکروفون داده نشده. از تنظیمات مرورگر اجازه دهید.');
+          stopVoiceTyping();
+          return;
+        }
+        consecutiveErrors++;
+      };
+  
+      rec.onend = () => {
+        if (!state.voiceActive || restarting) return;
+        restarting = true;
+        setTimeout(() => {
+          restarting = false;
+          if (state.voiceActive) {
+            try { createAndStart(); }
+            catch(e) {
+              setTimeout(() => { if (state.voiceActive) try { createAndStart(); } catch(e2){} }, 1000);
+            }
+          }
+        }, 250);
+      };
+  
+      try { rec.start(); state.voiceRecognition = rec; }
+      catch(e) {
+        setTimeout(() => { if (state.voiceActive) try { createAndStart(); } catch(e2){} }, 500);
+      }
+    }
+  
+    createAndStart();
+  
+    const watchdog = setInterval(() => {
+      if (!state.voiceActive) { clearInterval(watchdog); return; }
+      if (Date.now() - lastActivity > 12000) {
+        lastActivity = Date.now();
+        try { if (rec) rec.abort(); } catch(e) {}
+      }
+    }, 2000);
+    state.voiceWatchdog = watchdog;
+  
+    showVoiceToast(mode === 'db' ? '🎤 فعال — عدد یا دستور بگویید' : '🎤 فعال — صحبت کنید', 3000);
+  }
+  
+  function stopVoiceTyping() {
+    state.voiceActive = false;
+    if (state.voiceWatchdog) { clearInterval(state.voiceWatchdog); state.voiceWatchdog = null; }
+    if (state.voiceRecognition) {
+      try { state.voiceRecognition.onend = null; state.voiceRecognition.onerror = null; } catch(e){}
+      try { state.voiceRecognition.abort(); } catch(e){}
+      state.voiceRecognition = null;
+    }
+    hideVoiceToast();
+    $$('[data-mic-main]').forEach(b => b.classList.remove('active'));
+    const noteVoiceBtn = document.getElementById('noteVoiceBtn');
+    if (noteVoiceBtn) noteVoiceBtn.classList.remove('recording');
+  }
+  
+  function routeVoiceCommand(text) {
+    const t = text.trim();
+    if (!t) return;
+    if (/^(توقف|بسه|قطع|کافی|استاپ|پایان)$/.test(t)) { stopVoiceTyping(); return; }
+    const inp = state.voiceTargetInput;
+    if (!inp) return;
+  
+    const now = Date.now();
+    if (t === state.voiceLastFinalText && (now - state.voiceLastFinalTime) < 1500) return;
+    state.voiceLastFinalText = t;
+    state.voiceLastFinalTime = now;
+  
+    const isDbInput = inp.matches && inp.matches('input[data-db]');
+    const isTextarea = inp.tagName === 'TEXTAREA';
+    const isNoteInput = isTextarea || (inp.tagName === 'INPUT' && !isDbInput);
+  
+    if (isDbInput) {
+      processDbVoiceCommand(text);
+    } else if (isNoteInput) {
+      const current = inp.value || '';
+      const trimmedCurrent = current.trimEnd();
+      const lastWord = trimmedCurrent.split(/\s+/).pop() || '';
+      if (lastWord && (trimmedCurrent.endsWith(t) || lastWord === t)) return;
+      let addition = t;
+      if (lastWord && t.startsWith(lastWord + ' ')) addition = t.substring(lastWord.length + 1);
+      inp.value = (current + (current ? ' ' : '') + addition).trim();
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      showVoiceToast('✓ ' + addition, 1500, 'success');
+    }
+  }
+  
+  function processDbVoiceCommand(text) {
+    const t = text.trim();
+    const inp = state.voiceTargetInput;
+    const isDbInput = inp && inp.matches && inp.matches('input[data-db]');
+    if (!isDbInput) { console.warn('voiceTargetInput نیست input[data-db]'); return; }
+  
+    if (/^(توقف|بسه|قطع|کافی|استاپ|پایان)$/.test(t)) { stopVoiceTyping(); return; }
+  
+    if (/^(بعدی|بعد|next|برو)$/i.test(t)) {
+      moveToNextBox(inp);
+      showVoiceToast('✓ بعدی', 800, 'success');
+      return;
+    }
+  
+    if (/^(پاک\s*کن|پاک|حذف|پاکش\s*کن)$/i.test(t)) {
+      pushUndo();
+      const s = getSheet(inp.dataset.sheetId);
+      if (s) {
+        const key = inp.dataset.r + '-' + inp.dataset.c;
+        s.values[key] = ''; inp.value = ''; inp.className = 'db-input';
+        saveState(); updateStatsLive(s);
+        showVoiceToast('✓ پاک شد', 1000, 'success');
+      }
+      return;
+    }
+  
+    if (/^(دات|نقطه|خالی|بدون\s*اندازه)$/i.test(t)) {
+      pushUndo();
+      const s = getSheet(inp.dataset.sheetId);
+      if (s) {
+        const key = inp.dataset.r + '-' + inp.dataset.c;
+        s.values[key] = '.';
+        const note = (s.notes && s.notes[key]) || '';
+        inp.value = note || 'بدون اندازه‌گیری';
+        inp.className = 'db-input dot';
+        saveState(); updateStatsLive(s);
+        showVoiceToast('✓ نقطه', 1000, 'success');
+      }
+      return;
+    }
+  
+    const directions = t.split(/\s+/).filter(w => /^(چپ|راست|بالا|پایین)$/.test(w));
+    if (directions.length > 0 && !/\d/.test(t) && !/ممیز|نقطه/.test(t)) {
+      const s = getSheet(inp.dataset.sheetId);
+      if (!s) return;
+      const dims = resolveSheetDimensions(s);
+      let r = parseInt(inp.dataset.r, 10), c = parseInt(inp.dataset.c, 10);
+      for (const d of directions) {
+        if (d === 'چپ') c = Math.min(dims.cols - 1, c + 1);
+        else if (d === 'راست') c = Math.max(0, c - 1);
+        else if (d === 'بالا') r = Math.max(0, r - 1);
+        else if (d === 'پایین') r = Math.min(dims.rows - 1, r + 1);
+      }
+      const next = document.querySelector(`input[data-db][data-sheet-id="${s.id}"][data-r="${r}"][data-c="${c}"]`);
+      if (next) { next.focus(); next.select(); state.voiceTargetInput = next; state.lastFocusedDb = next; }
+      showVoiceToast('✓ ' + t, 800, 'success');
+      return;
+    }
+  
+    const num = persianToNumber(t);
+    if (num !== null && isFinite(num)) {
+      if (num < DB_MIN || num > DB_MAX) {
+        showVoiceToast('❌ ' + t + ' (خارج از بازه ۰ تا ۲۰۰)', 2000, 'error');
+        return;
+      }
+      pushUndo();
+      const s = getSheet(inp.dataset.sheetId);
+      if (!s) return;
+      const key = inp.dataset.r + '-' + inp.dataset.c;
+      const valStr = String(num);
+      s.values[key] = valStr;
+      inp.value = valStr;
+      inp.className = 'db-input ' + dbLevelClass(valStr);
+      saveState(); updateStatsLive(s);
+      showVoiceToast('✓ ' + toFaDigits(valStr), 1000, 'success');
+      return;
+    }
+  
+    showVoiceToast('❌ ' + t, 1500, 'error');
+  }
+  
+  function moveToNextBox(inp) {
+    const s = getSheet(inp.dataset.sheetId);
+    if (!s) return;
+    const dims = resolveSheetDimensions(s);
+    const r = parseInt(inp.dataset.r, 10), c = parseInt(inp.dataset.c, 10);
+    const dir = s.enterDir === 'vertical' ? 'vertical' : 'horizontal';
+    let nr = r, nc = c;
+    if (dir === 'vertical') {
+      if (r + 1 < dims.rows) nr = r + 1;
+      else if (c + 1 < dims.cols) { nr = 0; nc = c + 1; }
+    } else {
+      if (c + 1 < dims.cols) nc = c + 1;
+      else if (r + 1 < dims.rows) { nr = r + 1; nc = 0; }
+    }
+    const next = document.querySelector(`input[data-db][data-sheet-id="${s.id}"][data-r="${nr}"][data-c="${nc}"]`);
+    if (next) { next.focus(); next.select(); state.voiceTargetInput = next; state.lastFocusedDb = next; }
+    else { showToast('انتهای شبکه', 'info'); }
+  }
+  /* ===== Event Delegation — کلیک ===== */
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.note-panel') && !e.target.closest('[data-note-toggle]')) {
+      $$('.note-panel:not([hidden])').forEach(p => { p.hidden = true; });
+    }
+  
+    const closeEl = e.target.closest('[data-close]');
+    if (closeEl) { closeModal(closeEl.dataset.close); return; }
+  
+    const mainTab = e.target.closest('.main-tab');
+    if (mainTab) {
+      const n = mainTab.dataset.tab;
+      $$('.main-tab').forEach(t => t.classList.toggle('active', t === mainTab));
+      $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + n));
+      if (n === 'results') renderResultsTab();
+      if (n === 'dashboard') renderDashboard();
+      if (n === 'calculations') renderCalculationsTab();
+      if (n === 'notes') renderNotesTab();
+      return;
+    }
+  
+    const sheetTab = e.target.closest('.sheet-tab');
+    if (sheetTab && !e.target.closest('.drag-handle')) {
+      state.activeSheetId = sheetTab.dataset.sheetId;
+      saveState(); renderSheetsTab(); return;
+    }
+  
+    const insertBtn = e.target.closest('.insert-here-btn');
+    if (insertBtn) {
+      const at = parseInt(insertBtn.dataset.insertAt, 10);
+      pushUndo(); createSheet(state.activeSheetId, at); renderSheetsTab();
+      showToast(`برگه جدید در موقعیت ${toFaDigits(at + 1)} اضافه شد`, 'success');
+      return;
+    }
+  
+    const numdirBtn = e.target.closest('[data-numdir]');
+    if (numdirBtn) { state.numberingDir = numdirBtn.dataset.numdir; saveState(); applyNumberingDirUI(); renderSheetsTab(); return; }
+  
+    const enterdirBtn = e.target.closest('[data-enterdir]');
+    if (enterdirBtn) {
+      const s = getSheet(enterdirBtn.dataset.sheetId);
+      if (!s) return;
+      pushUndo();
+      s.enterDir = enterdirBtn.dataset.enterdir;
+      saveState();
+      const container = enterdirBtn.parentElement;
+      if (container) container.querySelectorAll('[data-enterdir]').forEach(b => b.classList.toggle('active', b.dataset.enterdir === s.enterDir));
+      return;
+    }
+  
+    const micMainBtn = e.target.closest('[data-mic-main]');
+    if (micMainBtn) {
+      e.preventDefault(); e.stopPropagation();
+      if (state.voiceActive) { stopVoiceTyping(); return; }
+      const sid = micMainBtn.dataset.micMain;
+      let target = state.lastFocusedDb;
+      if (!target || !target.matches('input[data-db]') || target.dataset.sheetId !== sid) {
+        target = document.querySelector(`input[data-db][data-sheet-id="${sid}"]`);
+      }
+      if (!target) { showToast('ابتدا ابعاد سالن را وارد کنید', 'error'); return; }
+      target.focus(); target.select();
+      startVoiceTyping(target, micMainBtn, 'db');
+      return;
+    }
+  
+    const fsBtn = e.target.closest('[data-fullscreen]');
+    if (fsBtn) {
+      const wrapper = document.querySelector(`[data-grid-wrapper="${fsBtn.dataset.fullscreen}"]`);
+      if (wrapper) toggleFullscreen(wrapper);
+      return;
+    }
+    if (e.target.closest('[data-fs-exit]')) {
+      if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); }
+      return;
+    }
+    if (e.target.closest('[data-fs-rotate]')) { rotateScreen(); return; }
+  
+    const actionBtn = e.target.closest('[data-action]');
+    if (actionBtn) {
+      const a = actionBtn.dataset.action, id = actionBtn.dataset.sheetId;
+      if (a === 'delete-sheet') promptDeleteSheet(id);
+      else if (a === 'duplicate-sheet') duplicateSheet(id);
+      else if (a === 'confirm-sheet') confirmSheet(id);
+      else if (a === 'reset-sheet') resetSheetValues(id);
+      return;
+    }
+  
+    const noteToggle = e.target.closest('[data-note-toggle]');
+    if (noteToggle) {
+      e.preventDefault(); e.stopPropagation();
+      const key = noteToggle.dataset.noteToggle, sid = noteToggle.dataset.sheetId;
+      const panel = document.querySelector(`[data-note-panel="${key}"][data-sheet-id="${sid}"]`);
+      if (panel) {
+        panel.hidden = !panel.hidden;
+        if (!panel.hidden) { const ta = panel.querySelector('textarea'); if (ta) setTimeout(() => ta.focus(), 50); }
+      }
+      return;
+    }
+  
+    const addPhoto = e.target.closest('[data-add-photo]');
+    if (addPhoto) { const input = document.querySelector(`input[data-photo-input="${addPhoto.dataset.addPhoto}"]`); if (input) input.click(); return; }
+    const delPhoto = e.target.closest('[data-del-photo]');
+    if (delPhoto) {
+      pushUndo();
+      const s = getSheet(delPhoto.dataset.sheetId);
+      if (s && s.photos) { delete s.photos[delPhoto.dataset.delPhoto]; saveState(); renderSheetsTab(); }
+      return;
+    }
+  
+    if (e.target.id === 'fixProblemsBtn') { handleFixProblems(); return; }
+    if (e.target.id === 'continueAnywayBtn') { handleContinueAnyway(); return; }
+    if (e.target.id === 'confirmDeleteBtn') { handleConfirmDelete(); return; }
+    if (e.target.id === 'confirmFileNameBtn') { confirmFileName(); return; }
+    if (e.target.id === 'confirmDeleteNoteBtn') { handleConfirmDeleteNote(); return; }
+    if (e.target.id === 'micRetryBtn') { closeModal('micHelp'); if (state.voiceTargetInput) startVoiceTyping(state.voiceTargetInput, null, state.voiceMode); return; }
+    if (e.target.id === 'generateReportPdfBtn') { closeModal('report'); generateProfessionalReport('pdf'); return; }
+    if (e.target.id === 'generateReportPrintBtn') { closeModal('report'); generateProfessionalReport('print'); return; }
+  });
+  
+  /* ===== mousedown ===== */
+  document.addEventListener('mousedown', (e) => {
+    const micBtn = e.target.closest('[data-mic-main]');
+    if (micBtn) {
+      const active = document.activeElement;
+      if (active && active.matches && active.matches('input[data-db]')) {
+        state.lastFocusedDb = active;
+      }
+    }
+  });
+  
+  /* ===== Keydown ===== */
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Delete' || e.key === 'Backspace') && e.target.matches('input[data-db]')) {
+      e.preventDefault();
+      pushUndo();
+      const s = getSheet(e.target.dataset.sheetId);
+      if (s) {
+        const key = e.target.dataset.r + '-' + e.target.dataset.c;
+        s.values[key] = ''; e.target.value = ''; e.target.className = 'db-input';
+        saveState(); updateStatsLive(s);
+      }
+      return;
+    }
+    if (e.key === 'Enter' && e.target.matches('input[data-db]')) { e.preventDefault(); moveToNextBox(e.target); return; }
+    if (e.key === 'Escape') {
+      ['warning','delete','help','glossary','audit','report','fileName','deleteNote','micHelp'].forEach(closeModal);
+      if (document.fullscreenElement) { document.exitFullscreen && document.exitFullscreen(); }
+      $$('.note-panel:not([hidden])').forEach(p => { p.hidden = true; });
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveState(); showToast('ذخیره شد', 'success'); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redo(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') { e.preventDefault(); pushUndo(); createSheet(state.activeSheetId); renderSheetsTab(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { if (state.activeSheetId) { e.preventDefault(); confirmSheet(state.activeSheetId); return; } }
+    if (e.key === 'Enter' && e.target.id === 'fileNameInput') { e.preventDefault(); confirmFileName(); return; }
+  });
+  
+  /* ===== focusin ===== */
+  document.addEventListener('focusin', (e) => {
+    if (!state.voiceActive) return;
+    if (e.target.matches && e.target.matches('input[data-db]')) {
+      state.voiceMode = 'db';
+      state.voiceTargetInput = e.target;
+      state.lastFocusedDb = e.target;
+    } else if (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.id === 'noteContentInput')) {
+      state.voiceMode = 'free';
+      state.voiceTargetInput = e.target;
+    }
+  });
+  
+  document.addEventListener('input', (e) => {
+    if (e.target.matches('input[data-db]')) { handleDbInput(e); return; }
+    if (e.target.matches('input[data-field][data-sheet-id]')) { handleFieldInput(e); return; }
+    if (e.target.matches('select[data-field][data-sheet-id]')) { handleFieldInput(e); return; }
+    if (e.target.matches('textarea[data-note]')) { handleNoteInput(e); return; }
+    if (e.target.id === 'sheetSearchInput') { state.sheetFilter = e.target.value; renderSheetsTab(); return; }
+    if (e.target.id === 'noteTitleInput') { handleNoteMetaChange('title', e.target.value); return; }
+    if (e.target.id === 'noteContentInput') { handleNoteMetaChange('content', e.target.value); return; }
+  });
+  
+  document.addEventListener('focusout', (e) => {
+    if (e.target.matches('input[data-db]')) handleDbBlur(e);
+    if (e.target.matches('input[data-field][data-sheet-id]')) handleFieldBlur(e);
+    if (e.target.matches('textarea[data-note]')) handleNoteBlur(e);
+    if (e.target.id === 'noteTitleInput' || e.target.id === 'noteContentInput') saveNotes();
+  });
+  
+  document.addEventListener('change', (e) => {
+    if (e.target.matches('input[data-mode-sheet]')) {
+      const s = getSheet(e.target.dataset.modeSheet);
+      if (!s) return;
+      pushUndo();
+      s.manualMode = e.target.value === 'manual';
+      if (s.manualMode) {
+        const d = resolveSheetDimensions(s);
+        if (d.rows > 0 && !s.manualRows) { s.manualRows = String(d.rows); s.manualCols = String(d.cols); }
+      }
+      saveState(); renderSheetsTab(); return;
+    }
+    if (e.target.matches('input[data-photo-input]')) {
+      const sid = e.target.dataset.photoInput, s = getSheet(sid), file = e.target.files[0];
+      if (!s || !file) return;
+      if (file.size > 800 * 1024) showToast('عکس >۸۰۰KB', 'error', 3500);
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        pushUndo();
+        if (!s.photos) s.photos = {};
+        s.photos['p_' + Date.now()] = { data: ev.target.result, name: file.name };
+        try { saveState(); renderSheetsTab(); showToast('عکس افزوده شد', 'success'); }
+        catch (err) { showToast('فضای ذخیره‌سازی پر شد', 'error'); }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+  });
+  
+  /* ===== Drag & Drop ===== */
+  document.addEventListener('dragstart', (e) => {
+    const handle = e.target.closest('.drag-handle');
+    if (!handle) { e.preventDefault(); return; }
+    const tab = handle.closest('.sheet-tab');
+    if (!tab) return;
+    state.draggedSheetId = tab.dataset.sheetId;
+    tab.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', tab.dataset.sheetId); } catch(err){}
+  });
+  document.addEventListener('dragend', () => { $$('.sheet-tab').forEach(t => t.classList.remove('dragging', 'drag-over')); state.draggedSheetId = null; });
+  document.addEventListener('dragover', (e) => {
+    const tab = e.target.closest('.sheet-tab');
+    if (tab && state.draggedSheetId && tab.dataset.sheetId !== state.draggedSheetId) {
+      e.preventDefault();
+      $$('.sheet-tab').forEach(t => t.classList.remove('drag-over'));
+      tab.classList.add('drag-over');
+    }
+  });
+  document.addEventListener('drop', (e) => {
+    const tab = e.target.closest('.sheet-tab');
+    if (!tab || !state.draggedSheetId) return;
+    e.preventDefault();
+    if (tab.dataset.sheetId === state.draggedSheetId) return;
+    pushUndo();
+    const srcIdx = state.sheets.findIndex(s => s.id === state.draggedSheetId);
+    const dstIdx = state.sheets.findIndex(s => s.id === tab.dataset.sheetId);
+    if (srcIdx < 0 || dstIdx < 0) return;
+    const [moved] = state.sheets.splice(srcIdx, 1);
+    state.sheets.splice(dstIdx, 0, moved);
+    renumberSheets();
+    saveState(); renderSheetsTab();
+    showToast('ترتیب به‌روز شد', 'success');
+  });
+  
+  /* ===== تعامل ورودی ===== */
+  function handleDbInput(e) {
+    const inp = e.target, s = getSheet(inp.dataset.sheetId);
+    if (!s) return;
+    if (state.voiceActive && state.voiceMode === 'db') state.voiceTargetInput = inp;
+    state.lastFocusedDb = inp;
+    const key = inp.dataset.r + '-' + inp.dataset.c;
+    let raw = toEnDigits(inp.value).replace(/[^0-9.]/g, '');
+    const v = validateDbValue(raw);
+    if (v.dot) {
+      const note = (s.notes && s.notes[key]) || '';
+      inp.value = note || 'بدون اندازه‌گیری';
+    } else {
+      inp.value = raw;
+    }
+    s.values[key] = raw;
+    inp.className = 'db-input ' + dbLevelClass(raw);
+    pushUndoDebounced();
+    saveState(); updateStatsLive(s);
+  }
+  function handleDbBlur(e) {
+    const inp = e.target, s = getSheet(inp.dataset.sheetId);
+    if (!s) return;
+    const key = inp.dataset.r + '-' + inp.dataset.c;
+    const v = validateDbValue(s.values[key] || '');
+    if (!v.valid && !v.empty && !v.dot) {
+      s.values[key] = ''; inp.value = ''; inp.className = 'db-input';
+      saveState(); showToast('مقدار نامعتبر پاک شد', 'error'); updateStatsLive(s);
+    }
+  }
+  function handleFieldInput(e) {
+    const inp = e.target, s = getSheet(inp.dataset.sheetId);
+    if (!s) return;
+    const f = inp.dataset.field;
+    let v = inp.value;
+    if (f === 'date' || f === 'time') v = toEnDigits(v);
+    else if (['length','width','spacing','temperature','humidity','pressure','windSpeed','exposureHours','NRR','LPeak','calibBefore','calibAfter','shiftHours','totalUnits','totalWorkers','height'].includes(f)) v = toEnDigits(v).replace(/[^0-9.\-]/g, '');
+    else if (f === 'manualRows' || f === 'manualCols') v = toEnDigits(v).replace(/[^0-9]/g, '');
+    s[f] = v;
+    if (inp.matches('input')) validateFieldVisual(inp, f, v);
+    pushUndoDebounced(); saveState();
+    if (['length','width','spacing','manualRows','manualCols'].includes(f)) scheduleRender();
+  }
+  function handleFieldBlur(e) {
+    const inp = e.target, f = inp.dataset.field, s = getSheet(inp.dataset.sheetId);
+    if (!s) return;
+    if (f === 'date' && s.date && isValidJalaliDate(s.date)) {
+      const [y, m, d] = toEnDigits(s.date).split('/');
+      s.date = `${y}/${pad2(+m)}/${pad2(+d)}`; inp.value = s.date;
+    } else if (f === 'time' && s.time && isValidTime(s.time)) {
+      const [h, mi] = toEnDigits(s.time).split(':');
+      s.time = `${pad2(+h)}:${pad2(+mi)}`; inp.value = s.time;
+    }
+    saveState();
+  }
+  function validateFieldVisual(inp, f, v) {
+    inp.classList.remove('valid', 'invalid');
+    if (!v) return;
+    let ok = true;
+    if (['company','hall','assessor','deviceModel','HEG','workshopName','employer','product','unitName','mainActivity'].includes(f)) ok = String(v).trim().length >= 1;
+    else if (f === 'date') ok = isValidJalaliDate(v);
+    else if (f === 'time') ok = isValidTime(v);
+    else if (['length','width','exposureHours','temperature','humidity','pressure','windSpeed','NRR','LPeak','calibBefore','calibAfter','shiftHours','totalUnits','totalWorkers','height'].includes(f)) ok = isFinite(parseFloat(v));
+    else if (f === 'spacing') { const n = parseFloat(v); ok = isFinite(n) && n >= MIN_SPACING && n <= MAX_SPACING; }
+    else if (f === 'manualRows' || f === 'manualCols') { const n = parseInt(v, 10); ok = isFinite(n) && n >= 1 && n <= 60; }
+    inp.classList.add(ok ? 'valid' : 'invalid');
+  }
+  function handleNoteInput(e) {
+    const ta = e.target, s = getSheet(ta.dataset.sheetId);
+    if (!s) return;
+    if (!s.notes) s.notes = {};
+    s.notes[ta.dataset.note] = ta.value;
+    pushUndoDebounced(); saveState();
+  }
+  function handleNoteBlur(e) {
+    const ta = e.target;
+    const hasNote = (ta.value || '').trim().length > 0;
+    const toggle = document.querySelector(`[data-note-toggle="${ta.dataset.note}"][data-sheet-id="${ta.dataset.sheetId}"]`);
+    if (toggle) { toggle.textContent = hasNote ? '📝' : '+'; toggle.classList.toggle('has-note', hasNote); }
+    const s = getSheet(ta.dataset.sheetId);
+    if (s) {
+      const key = ta.dataset.note;
+      const v = validateDbValue(s.values[key]);
+      if (v.dot) {
+        const [r, c] = key.split('-');
+        const inp = document.querySelector(`input[data-db][data-sheet-id="${s.id}"][data-r="${r}"][data-c="${c}"]`);
+        if (inp) inp.value = hasNote ? ta.value : 'بدون اندازه‌گیری';
+      }
+    }
+  }
+  function scheduleRender() {
+    clearTimeout(state.renderTimer);
+    state.renderTimer = setTimeout(() => {
+      const ae = document.activeElement;
+      if (ae && ae.dataset && ae.dataset.field) state.focusInfo = { field: ae.dataset.field, sheetId: ae.dataset.sheetId, start: ae.selectionStart, end: ae.selectionEnd };
+      else state.focusInfo = null;
+      renderSheetsTab();
+      if (state.focusInfo) {
+        const inp = document.querySelector(`input[data-field="${state.focusInfo.field}"][data-sheet-id="${state.focusInfo.sheetId}"]`);
+        if (inp) { inp.focus(); try { inp.setSelectionRange(state.focusInfo.start, state.focusInfo.end); } catch(e) {} }
+        state.focusInfo = null;
+      }
+    }, 500);
+  }
+  function updateStatsLive(s) {
+    const card = document.querySelector(`[data-sheet-card="${s.id}"]`);
+    if (!card) return;
+    const st = computeSheetStats(s);
+    const old = card.querySelector('.stats-box');
+    if (old) {
+      const temp = document.createElement('div');
+      temp.innerHTML = renderStatsBox(st);
+      old.replaceWith(temp.firstElementChild);
+      const qb = temp.querySelector('.quality-bar');
+      if (qb && old.nextSibling) old.nextSibling.replaceWith(qb);
+    }
+    const tab = document.querySelector(`.sheet-tab[data-sheet-id="${s.id}"] .badge`);
+    if (tab) tab.textContent = toFaDigits(st.filled + st.dots);
+  }
+  
+  /* ===== تأیید و حذف ===== */
+  function confirmSheet(sheetId) {
+    const s = getSheet(sheetId);
+    if (!s) return;
+    const probs = [];
+    const labels = { company: 'نام شرکت', hall: 'نام سالن', assessor: 'نام ارزیاب', date: 'تاریخ', time: 'ساعت' };
+    ['company','hall','assessor'].forEach(f => { if (!s[f] || !s[f].trim()) probs.push(f); });
+    if (!s.date || !isValidJalaliDate(s.date)) probs.push('date');
+    if (!s.time || !isValidTime(s.time)) probs.push('time');
+    const dims = resolveSheetDimensions(s);
+    const dimsBad = dims.rows === 0 || dims.cols === 0;
+    const blanks = [];
+    if (!dimsBad) { for (let r = 0; r < dims.rows; r++) for (let c = 0; c < dims.cols; c++) { if (validateDbValue(s.values[r+'-'+c]).empty) blanks.push({ r, c }); } }
+    if (s.calibBefore && s.calibAfter) {
+      const diff = Math.abs(parseFloat(toEnDigits(s.calibBefore)) - parseFloat(toEnDigits(s.calibAfter)));
+      if (diff > 0.5) showToast(`⚠️ اختلاف کالیبراسیون = ${diff.toFixed(1)} dB`, 'error', 5000);
+    }
+    if (s.LPeak && parseFloat(toEnDigits(s.LPeak)) > 140) {
+      showToast('⚠️ تراز پیک > ۱۴۰ dB(C) — خطر فوری', 'error', 6000);
+    }
+    if (probs.length === 0 && blanks.length === 0 && !dimsBad) {
+      pushUndo(); s.confirmed = true;
+      addAuditLog('confirm_sheet', `برگه ${s.number} تأیید شد`);
+      saveState(); renderSheetsTab(); showToast('✅ برگه تأیید شد', 'success');
+      return;
+    }
+    state.pendingConfirmSheetId = sheetId;
+    state.pendingFix = { sheetId, fields: probs, boxes: blanks, dimsBad };
+    const items = [];
+    probs.forEach(p => items.push(`فیلد ناقص: ${labels[p] || p}`));
+    if (dimsBad) items.push('ابعاد سالن تعیین نشده');
+    if (blanks.length > 0) {
+      const sample = blanks.slice(0, 6).map(b => { const n = getBoxNumber(b.r, b.c, dims.rows, dims.cols, state.numberingDir); return `${s.number}-${n}`; }).join('، ');
+      items.push(`${blanks.length} باکس خالی: ${sample}${blanks.length > 6 ? ' و ...' : ''}`);
+    }
+    const list = $('#warnList');
+    if (list) list.innerHTML = items.map(t => `<li>⚠️ ${escapeHtml(t)}</li>`).join('');
+    openModal('warning');
+  }
+  function handleFixProblems() {
+    closeModal('warning');
+    const t = state.pendingFix;
+    if (t.dimsBad && t.sheetId) {
+      const card = document.querySelector(`[data-sheet-card="${t.sheetId}"]`);
+      const secs = card ? card.querySelectorAll('.section-title') : [];
+      if (secs[4]) { setTimeout(() => secs[4].scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); return; }
+    }
+    if (t.fields.length > 0 && t.sheetId) {
+      const inp = document.querySelector(`input[data-field="${t.fields[0]}"][data-sheet-id="${t.sheetId}"], select[data-field="${t.fields[0]}"][data-sheet-id="${t.sheetId}"]`);
+      if (inp) { setTimeout(() => { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }, 150); return; }
+    }
+    if (t.boxes.length > 0 && t.sheetId) {
+      const b = t.boxes[0];
+      const inp = document.querySelector(`input[data-db][data-sheet-id="${t.sheetId}"][data-r="${b.r}"][data-c="${b.c}"]`);
+      if (inp) { setTimeout(() => { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }, 150); }
+    }
+  }
+  function handleContinueAnyway() {
+    if (!state.pendingConfirmSheetId) return;
+    const s = getSheet(state.pendingConfirmSheetId);
+    if (!s) return;
+    pushUndo(); s.confirmed = true;
+    addAuditLog('confirm_incomplete', `برگه ${s.number} با نقص تأیید شد`);
+    saveState(); closeModal('warning'); renderSheetsTab();
+    showToast('برگه با نقص تأیید شد', 'info');
+    state.pendingConfirmSheetId = null;
+  }
+  function promptDeleteSheet(id) {
+    const s = getSheet(id); if (!s) return;
+    state.pendingDeleteSheetId = id;
+    const n = $('#deleteSheetName');
+    if (n) n.textContent = `برگه شماره ${toFaDigits(s.number)} — ${s.company || ''}`;
+    openModal('delete');
+  }
+  function handleConfirmDelete() {
+    if (!state.pendingDeleteSheetId) return;
+    pushUndo();
+    const idx = state.sheets.findIndex(s => s.id === state.pendingDeleteSheetId);
+    if (idx >= 0) state.sheets.splice(idx, 1);
+    renumberSheets();
+    if (state.activeSheetId === state.pendingDeleteSheetId) state.activeSheetId = state.sheets[0]?.id ?? null;
+    addAuditLog('delete_sheet', 'برگه حذف شد');
+    saveState(); closeModal('delete'); renderSheetsTab();
+    showToast('برگه حذف شد', 'info');
+    state.pendingDeleteSheetId = null;
+  }
+  function duplicateSheet(id) {
+    const src = getSheet(id); if (!src) return;
+    pushUndo();
+    const cp = JSON.parse(JSON.stringify(src));
+    cp.id = uid(); cp.confirmed = false; cp.values = {}; cp.notes = {}; cp.photos = {};
+    cp.createdAt = Date.now();
+    state.sheets.push(cp); renumberSheets();
+    state.activeSheetId = cp.id;
+    saveState(); renderSheetsTab();
+    showToast('برگه کپی شد', 'success');
+  }
+  function resetSheetValues(id) {
+    const s = getSheet(id); if (!s) return;
+    if (!confirm('تمام مقادیر و یادداشت‌ها پاک شوند؟')) return;
+    pushUndo();
+    s.values = {}; s.notes = {}; s.confirmed = false;
+    saveState(); renderSheetsTab();
+    showToast('مقادیر بازنشانی شد', 'info');
+  }
+  
+  /* ===== Fullscreen و چرخش ===== */
+  function toggleFullscreen(el) {
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) {
+        el.requestFullscreen().then(() => {
+          const sheetId = el.dataset.gridWrapper;
+          const s = getSheet(sheetId);
+          if (s) {
+            const dims = resolveSheetDimensions(s);
+            setTimeout(() => {
+              const avail = el.clientWidth - 40;
+              let cell = Math.floor(avail / dims.cols);
+              cell = Math.max(48, Math.min(120, cell));
+              el.style.setProperty('--cell-min', cell + 'px');
+            }, 100);
+          }
+        }).catch(() => showToast('تمام‌صفحه ممکن نیست', 'error'));
+      } else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else showToast('پشتیبانی نمی‌شود', 'error');
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      el.style.removeProperty('--cell-min');
+    }
+  }
+  async function rotateScreen() {
+    try {
+      if (!screen.orientation || !screen.orientation.lock) { showToast('مرورگر از چرخش پشتیبانی نمی‌کند', 'info'); return; }
+      if (state.currentOrientation === 'portrait') {
+        await screen.orientation.lock('landscape');
+        state.currentOrientation = 'landscape';
+        showToast('🔄 حالت افقی', 'success');
+      } else {
+        await screen.orientation.lock('portrait');
+        state.currentOrientation = 'portrait';
+        showToast('🔄 حالت عمودی', 'success');
+      }
+    } catch(e) { showToast('چرخش ممکن نیست: ' + e.message, 'info'); }
+  }
+  
+  /* ===== یادداشت‌ها ===== */
+  function renderNotesTab() {
+    const list = $('#notesList');
+    if (!list) return;
+    list.innerHTML = state.notes.map(n => {
+      const active = n.id === state.activeNoteId ? ' active' : '';
+      const date = new Date(n.updatedAt);
+      const [jy, jm, jd] = gregorianToJalali(date.getFullYear(), date.getMonth() + 1, date.getDate());
+      return `<li class="${active}" data-note-id="${n.id}"><span class="note-title-text">${escapeHtml(n.title || 'بدون عنوان')}</span><span class="note-date">${toFaDigits(jy)}/${pad2(jm)}/${pad2(jd)}</span></li>`;
+    }).join('');
+    const active = state.notes.find(n => n.id === state.activeNoteId);
+    const titleInput = $('#noteTitleInput'), contentInput = $('#noteContentInput'), meta = $('#noteMetaInfo');
+    if (active) {
+      if (titleInput) titleInput.value = active.title || '';
+      if (contentInput) contentInput.value = active.content || '';
+      if (meta) {
+        const d = new Date(active.updatedAt);
+        const [jy, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+        meta.textContent = `آخرین ویرایش: ${toFaDigits(jy)}/${pad2(jm)}/${pad2(jd)} — ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+    } else {
+      if (titleInput) titleInput.value = '';
+      if (contentInput) contentInput.value = '';
+      if (meta) meta.textContent = '';
+    }
+  }
+  function handleNoteMetaChange(field, val) {
+    const n = state.notes.find(n => n.id === state.activeNoteId);
+    if (!n) return;
+    n[field] = val; n.updatedAt = Date.now();
+    saveNotes();
+    if (field === 'title') renderNotesTab();
+  }
+  function addNewNote() {
+    const n = { id: uid(), title: 'یادداشت ' + toFaDigits(state.notes.length + 1), content: '', createdAt: Date.now(), updatedAt: Date.now() };
+    state.notes.push(n); state.activeNoteId = n.id;
+    saveNotes(); renderNotesTab();
+    setTimeout(() => { const t = $('#noteTitleInput'); if (t) { t.focus(); t.select(); } }, 100);
+  }
+  function promptDeleteNote() {
+    const n = state.notes.find(n => n.id === state.activeNoteId);
+    if (!n) return;
+    state.pendingDeleteNoteId = n.id;
+    const el = $('#deleteNoteName');
+    if (el) el.textContent = n.title || 'بدون عنوان';
+    openModal('deleteNote');
+  }
+  function handleConfirmDeleteNote() {
+    if (!state.pendingDeleteNoteId) return;
+    state.notes = state.notes.filter(n => n.id !== state.pendingDeleteNoteId);
+    if (state.notes.length === 0) {
+      const first = { id: uid(), title: 'یادداشت اول', content: '', createdAt: Date.now(), updatedAt: Date.now() };
+      state.notes = [first]; state.activeNoteId = first.id;
+    } else { state.activeNoteId = state.notes[0].id; }
+    saveNotes(); closeModal('deleteNote'); renderNotesTab();
+    showToast('یادداشت حذف شد', 'info');
+    state.pendingDeleteNoteId = null;
+  }
+  
+  /* ===== نتایج ===== */
+  function renderResultsTab() {
+    const c = $('#resultsContainer');
+    if (!c) return;
+    const rows = buildResultsRows();
+    if (rows.length === 0) { c.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><h3>داده‌ای برای نمایش نیست</h3></div>`; return; }
+    const filtered = filterRows(rows, state.resultsFilter);
+    const sorted = sortRows(filtered, state.resultsSort);
+    const headers = [
+      { key: 'sheetNumber', label: 'برگه' }, { key: 'company', label: 'شرکت' }, { key: 'hall', label: 'سالن' },
+      { key: 'assessor', label: 'ارزیاب' }, { key: 'date', label: 'تاریخ' }, { key: 'time', label: 'ساعت' },
+      { key: 'boxNum', label: 'باکس' }, { key: 'dbValue', label: 'dB' }, { key: 'level', label: 'سطح' },
+      { key: 'note', label: 'یادداشت' }, { key: 'status', label: 'وضعیت' }
+    ];
+    const thead = headers.map(h => {
+      const is = state.resultsSort.key === h.key;
+      const cls = is ? (state.resultsSort.dir === 'asc' ? 'sorted-asc' : 'sorted-desc') : '';
+      const icon = is ? (state.resultsSort.dir === 'asc' ? '▲' : '▼') : '⇅';
+      return `<th class="${cls}" data-sort-key="${h.key}">${h.label} <span style="opacity:${is?'1':'.4'};font-size:9px;color:${is?'var(--primary)':'inherit'}">${icon}</span></th>`;
+    }).join('');
+    const tbody = sorted.map(r => {
+      const dbD = r.dot ? (r.note || 'بدون اندازه‌گیری') : (r.dbValue !== null ? toFaDigits(r.dbValue) : '—');
+      const levelLabel = r.dot ? 'نقطه' : r.invalid ? 'نامعتبر' : r.dbValue == null ? 'خالی' : (r.dbValue < 82 ? 'ایمن' : r.dbValue < 85 ? 'اقدام' : 'خطر');
+      const levelCls = r.dot ? '' : r.invalid ? 'high' : r.dbValue == null ? '' : (r.dbValue < 82 ? 'low' : r.dbValue < 85 ? 'medium' : 'high');
+      return `<tr><td>${toFaDigits(r.sheetNumber)}</td><td>${escapeHtml(r.company || '—')}</td><td>${escapeHtml(r.hall || '—')}</td><td>${escapeHtml(r.assessor || '—')}</td><td style="direction:ltr">${escapeHtml(r.date || '—')}</td><td style="direction:ltr">${escapeHtml(r.time || '—')}</td><td>${toFaDigits(r.boxNum)}</td><td class="db-cell ${levelCls}">${dbD}</td><td class="db-cell ${levelCls}">${levelLabel}</td><td><span class="note-cell" title="${escapeHtml(r.note || '')}">${escapeHtml(r.note || '')}</span></td><td>${r.confirmed ? '✅' : '⏳'}</td></tr>`;
+    }).join('');
+    c.innerHTML = `<div class="table-wrapper"><table class="results-table"><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table></div><div style="margin-top:8px;font-size:11px;color:var(--muted);text-align:center">${toFaDigits(sorted.length)} سطر — برای مرتب‌سازی روی عنوان کلیک کنید</div><div class="export-footer" data-export-footer></div>`;
+    addExportFooter();
+    $$('.results-table thead th[data-sort-key]').forEach(th => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.sortKey;
+        if (state.resultsSort.key === k) state.resultsSort.dir = state.resultsSort.dir === 'asc' ? 'desc' : 'asc';
+        else { state.resultsSort.key = k; state.resultsSort.dir = 'asc'; }
+        renderResultsTab();
+      });
+    });
+  }
+  function filterRows(rows, q) {
+    if (!q) return rows;
+    const s = q.toLowerCase().trim();
+    return rows.filter(r => String(r.sheetNumber).includes(s) || (r.company||'').toLowerCase().includes(s) || (r.hall||'').toLowerCase().includes(s) || (r.assessor||'').toLowerCase().includes(s) || (r.note||'').toLowerCase().includes(s));
+  }
+  function sortRows(rows, sort) {
+    if (!sort.key) return rows;
+    const c = rows.slice();
+    const { key, dir } = sort;
+    const numKeys = ['sheetNumber', 'boxNum', 'dbValue'];
+    c.sort((a, b) => {
+      let av = a[key], bv = b[key];
+      if (av == null) av = '';
+      if (bv == null) bv = '';
+      if (numKeys.includes(key)) { const na = parseFloat(av), nb = parseFloat(bv); if (isFinite(na) && isFinite(nb)) return dir === 'asc' ? na - nb : nb - na; return 0; }
+      const cmp = String(av).localeCompare(String(bv), 'fa');
+      return dir === 'asc' ? cmp : -cmp;
+    });
+    return c;
+  }
+  function buildResultsRows() {
+    const rows = [];
+    state.sheets.forEach(sheet => {
+      const dims = resolveSheetDimensions(sheet);
+      for (let r = 0; r < dims.rows; r++) for (let c = 0; c < dims.cols; c++) {
+        const key = r + '-' + c;
+        const v = validateDbValue(sheet.values[key]);
+        let display = null, dot = false, invalid = false, level = '';
+        if (v.dot) { display = '.'; dot = true; }
+        else if (v.valid) { display = v.value; level = v.value < 82 ? 'low' : v.value < 85 ? 'medium' : 'high'; }
+        else if (!v.empty) invalid = true;
+        const bn = getBoxNumber(r, c, dims.rows, dims.cols, state.numberingDir);
+        rows.push({ sheetId: sheet.id, sheetNumber: sheet.number, company: sheet.company, hall: sheet.hall, assessor: sheet.assessor, date: sheet.date, time: sheet.time, boxNum: bn, dbValue: display, dot, invalid, level, note: (sheet.notes && sheet.notes[key]) || '', confirmed: sheet.confirmed });
+      }
+    });
+    return rows;
+  }
+  function addExportFooter() {
+    $$('[data-export-footer]').forEach(el => {
+      if (!el.innerHTML.trim()) el.innerHTML = `<strong>${FOOTER_TEXT}</strong>`;
+    });
+  }
+  /* ===== داشبورد ===== */
+function renderDashboard() {
+    const c = $('#dashboardContainer');
+    if (!c) return;
+    Object.values(state.chartRefs).forEach(ch => { try { ch.destroy(); } catch(e){} });
+    state.chartRefs = {};
+    if (state.sheets.length === 0) { c.innerHTML = `<div class="empty-state"><div class="empty-icon">📈</div><h3>داشبورد خالی است</h3></div>`; return; }
+    const allStats = state.sheets.map(s => ({ sheet: s, stats: computeSheetStats(s) }));
+    const globalVals = [];
+    allStats.forEach(x => x.stats.values.forEach(v => globalVals.push(v)));
+    const globalAnalysis = globalVals.length > 0 ? computeFullAnalysis(globalVals, 8) : null;
+    const totalBoxes = allStats.reduce((a, x) => a + x.stats.total, 0);
+    const totalFilled = allStats.reduce((a, x) => a + x.stats.filled, 0);
+    const totalDots = allStats.reduce((a, x) => a + x.stats.dots, 0);
+    const confirmedSheets = state.sheets.filter(s => s.confirmed).length;
+    const avgLEX = globalAnalysis ? globalAnalysis.LEX8h : 0;
+    const risk = globalAnalysis ? globalAnalysis.risk : { level: 'unknown', label: '—' };
+    const riskCls = risk.level === 'safe' ? 'success' : risk.level === 'warning' ? 'warning' : risk.level === 'critical' ? 'critical' : 'danger';
+    const highCount = globalVals.filter(v => v >= 85).length;
+    const medCount = globalVals.filter(v => v >= 82 && v < 85).length;
+    const lowCount = globalVals.filter(v => v < 82).length;
+    const avgScore = allStats.reduce((a, x) => a + x.stats.score, 0) / (allStats.length || 1);
+    const highRiskSheets = allStats.filter(x => x.stats.risk && (x.stats.risk.level === 'danger' || x.stats.risk.level === 'critical')).length;
+  
+    c.innerHTML = `<div class="kpi-grid">
+      <div class="kpi kpi-success"><div class="kpi-label">تأییدشده</div><div class="kpi-value">${toFaDigits(confirmedSheets)}</div><div class="kpi-sub">از ${toFaDigits(state.sheets.length)}</div></div>
+      <div class="kpi"><div class="kpi-label">ایستگاه‌ها</div><div class="kpi-value">${toFaDigits(totalBoxes)}</div><div class="kpi-sub">${toFaDigits(totalFilled)} معتبر</div></div>
+      <div class="kpi kpi-${riskCls}"><div class="kpi-label">L<sub>EX,8h</sub></div><div class="kpi-value">${toFaDigits(avgLEX.toFixed(1))}</div><div class="kpi-sub">${risk.label}</div></div>
+      <div class="kpi kpi-warning"><div class="kpi-label">حداکثر</div><div class="kpi-value">${globalAnalysis ? toFaDigits(globalAnalysis.max.toFixed(1)) : '—'}</div><div class="kpi-sub">حداقل: ${globalAnalysis ? toFaDigits(globalAnalysis.min.toFixed(1)) : '—'}</div></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi kpi-danger"><div class="kpi-label">≥۸۵ (خطر)</div><div class="kpi-value">${toFaDigits(highCount)}</div><div class="kpi-sub">${totalFilled > 0 ? toFaDigits((highCount/totalFilled*100).toFixed(0)) : 0}٪</div></div>
+      <div class="kpi kpi-warning"><div class="kpi-label">۸۲-۸۵ (اقدام)</div><div class="kpi-value">${toFaDigits(medCount)}</div><div class="kpi-sub">${totalFilled > 0 ? toFaDigits((medCount/totalFilled*100).toFixed(0)) : 0}٪</div></div>
+      <div class="kpi kpi-success"><div class="kpi-label">&lt;۸۲ (ایمن)</div><div class="kpi-value">${toFaDigits(lowCount)}</div><div class="kpi-sub">${totalFilled > 0 ? toFaDigits((lowCount/totalFilled*100).toFixed(0)) : 0}٪</div></div>
+      <div class="kpi ${highRiskSheets > 0 ? 'kpi-danger' : 'kpi-success'}"><div class="kpi-label">پرخطر</div><div class="kpi-value">${toFaDigits(highRiskSheets)}</div><div class="kpi-sub">کیفیت: ${toFaDigits(avgScore.toFixed(0))}٪</div></div>
+    </div>
+    <div class="dashboard-grid">
+      <div class="dash-card"><h3>🎯 L<sub>EX,8h</sub></h3><div class="chart-container"><canvas id="chartGauge"></canvas></div></div>
+      <div class="dash-card"><h3>🍩 توزیع وضعیت (ایران)</h3><div class="chart-container"><canvas id="chartDonut"></canvas></div></div>
+      <div class="dash-card wide"><h3>📊 L<sub>EX,8h</sub> به تفکیک برگه</h3><div class="chart-container"><canvas id="chartBars"></canvas></div></div>
+      <div class="dash-card wide"><h3>📈 روند مقادیر dB</h3><div class="chart-container"><canvas id="chartLine"></canvas></div></div>
+      <div class="dash-card"><h3>🚦 دوز صدا</h3><div class="chart-container"><canvas id="chartDose"></canvas></div></div>
+      <div class="dash-card"><h3>🛡️ محافظت‌شده vs مواجهه</h3><div class="chart-container"><canvas id="chartProtect"></canvas></div></div>
+      <div class="dash-card wide"><h3>📊 هیستوگرام dB</h3><div class="chart-container"><canvas id="chartHistogram"></canvas></div></div>
+      <div class="dash-card"><h3>📏 مقایسه با استانداردها</h3><div class="chart-container"><canvas id="chartStandards"></canvas></div></div>
+      <div class="dash-card"><h3>⭐ امتیاز کیفیت</h3><div class="chart-container"><canvas id="chartQuality"></canvas></div></div>
+      <div class="dash-card wide"><h3>🔝 ۱۰ ایستگاه بلندترین</h3><div class="chart-container"><canvas id="chartTop10"></canvas></div></div>
+      <div class="dash-card wide"><h3>🗺️ نقشه شماتیک (استاندارد ایران)</h3><div id="heatmapContainer" style="padding:8px;overflow:auto"></div></div>
+    </div>
+    <div class="export-footer" data-export-footer></div>`;
+    addExportFooter();
+  
+    if (typeof Chart === 'undefined') { showToast('Chart.js لود نشد', 'error'); return; }
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#f1f5f9' : '#0f172a';
+    const gridColor = isDark ? 'rgba(148,163,184,.2)' : 'rgba(100,116,139,.15)';
+    Chart.defaults.color = textColor;
+    Chart.defaults.font.family = "'Vazirmatn','Tahoma',sans-serif";
+    Chart.defaults.font.size = 10;
+  
+    const gaugeColor = avgLEX < 82 ? '#10b981' : avgLEX < 85 ? '#f59e0b' : '#ef4444';
+    state.chartRefs.gauge = new Chart($('#chartGauge'), {
+      type: 'doughnut',
+      data: { datasets: [{ data: [Math.min(avgLEX, 120), Math.max(0, 120 - Math.min(avgLEX, 120))], backgroundColor: [gaugeColor, isDark ? 'rgba(148,163,184,.15)' : 'rgba(100,116,139,.12)'], borderWidth: 0, circumference: 270, rotation: 225 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false } } },
+      plugins: [{ id: 'gTxt', afterDraw(ch) { const ctx = ch.ctx; const { left, right, top, bottom } = ch.chartArea; const cx = (left + right) / 2, cy = (top + bottom) / 2 + 10; ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = textColor; ctx.font = '900 22px Vazirmatn,Tahoma,sans-serif'; ctx.fillText(toFaDigits(avgLEX.toFixed(1)), cx, cy); ctx.font = '600 10px Vazirmatn,Tahoma,sans-serif'; ctx.fillStyle = '#64748b'; ctx.fillText('dB LEX,8h', cx, cy + 18); ctx.restore(); } }]
+    });
+    const blanks = allStats.reduce((a, x) => a + x.stats.blanks, 0);
+    const invalids = allStats.reduce((a, x) => a + x.stats.invalid, 0);
+    state.chartRefs.donut = new Chart($('#chartDonut'), { type: 'doughnut', data: { labels: ['ایمن (<۸۲)','اقدام (۸۲-۸۵)','خطر (≥۸۵)','نقطه','نامعتبر'], datasets: [{ data: [lowCount, medCount, highCount, totalDots, invalids], backgroundColor: ['#10b981','#f59e0b','#ef4444','#94a3b8','#7f1d1d'], borderWidth: 2, borderColor: isDark ? '#1e293b' : '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { padding: 8, font: { size: 10 } } } } } });
+    state.chartRefs.bars = new Chart($('#chartBars'), { type: 'bar', data: { labels: allStats.map(x => `برگه ${toFaDigits(x.sheet.number)}${x.sheet.company ? ' — ' + x.sheet.company.slice(0,10) : ''}`), datasets: [{ label: 'L_EX,8h', data: allStats.map(x => x.stats.LEX8h), backgroundColor: allStats.map(x => x.stats.LEX8h == null ? '#94a3b8' : x.stats.LEX8h < 82 ? '#10b981' : x.stats.LEX8h < 85 ? '#f59e0b' : '#ef4444'), borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 100, grid: { color: gridColor } }, x: { ticks: { font: { size: 9 } } } }, plugins: { legend: { display: false } } } });
+    state.chartRefs.line = new Chart($('#chartLine'), { type: 'line', data: { labels: globalVals.map((_, i) => toFaDigits(i + 1)), datasets: [{ data: globalVals, borderColor: '#0ea5e9', backgroundColor: 'rgba(14,165,233,.15)', fill: true, tension: 0.35, pointRadius: 2 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 100, grid: { color: gridColor } }, x: { grid: { display: false }, ticks: { font: { size: 9 }, maxTicksLimit: 15 } } }, plugins: { legend: { display: false } } } });
+    state.chartRefs.dose = new Chart($('#chartDose'), { type: 'bar', data: { labels: allStats.map(x => `برگه ${toFaDigits(x.sheet.number)}`), datasets: [{ data: allStats.map(x => x.stats.dose), backgroundColor: allStats.map(x => x.stats.dose == null ? '#94a3b8' : x.stats.dose > 100 ? '#ef4444' : '#10b981'), borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 200, grid: { color: gridColor } }, x: { ticks: { font: { size: 9 } } } }, plugins: { legend: { display: false } } } });
+    state.chartRefs.protect = new Chart($('#chartProtect'), { type: 'bar', data: { labels: allStats.map(x => `برگه ${toFaDigits(x.sheet.number)}`), datasets: [{ label: 'مواجهه', data: allStats.map(x => x.stats.LEX8h), backgroundColor: '#ef4444', borderRadius: 6 }, { label: 'محافظت‌شده', data: allStats.map(x => x.stats.protectedLevel), backgroundColor: '#10b981', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 100, grid: { color: gridColor } }, x: { ticks: { font: { size: 9 } } } }, plugins: { legend: { position: 'bottom', labels: { font: { size: 9 } } } } } });
+    const bins = { '50-60': 0, '60-65': 0, '65-70': 0, '70-75': 0, '75-80': 0, '80-82': 0, '82-85': 0, '85-90': 0, '90-95': 0, '95-100': 0, '100+': 0 };
+    globalVals.forEach(v => { if (v < 60) bins['50-60']++; else if (v < 65) bins['60-65']++; else if (v < 70) bins['65-70']++; else if (v < 75) bins['70-75']++; else if (v < 80) bins['75-80']++; else if (v < 82) bins['80-82']++; else if (v < 85) bins['82-85']++; else if (v < 90) bins['85-90']++; else if (v < 95) bins['90-95']++; else if (v < 100) bins['95-100']++; else bins['100+']++; });
+    state.chartRefs.histogram = new Chart($('#chartHistogram'), { type: 'bar', data: { labels: Object.keys(bins), datasets: [{ label: 'تعداد', data: Object.values(bins), backgroundColor: Object.keys(bins).map(k => { const n = parseInt(k.split('-')[0]); return n < 82 ? '#10b981' : n < 85 ? '#f59e0b' : '#ef4444'; }), borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { stepSize: 1 } }, x: { ticks: { font: { size: 9 } } } }, plugins: { legend: { display: false } } } });
+    const standardNames = Object.keys(STANDARDS);
+    state.chartRefs.standards = new Chart($('#chartStandards'), { type: 'bar', data: { labels: standardNames.map(k => STANDARDS[k].name), datasets: [{ label: 'حد مواجهه', data: standardNames.map(k => STANDARDS[k].upper), backgroundColor: '#0ea5e9', borderRadius: 6 }, { label: 'میانگین پروژه', data: standardNames.map(() => globalAnalysis ? globalAnalysis.LEX8h : null), backgroundColor: globalAnalysis && globalAnalysis.LEX8h > 85 ? '#ef4444' : '#10b981', borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, suggestedMax: 100, grid: { color: gridColor } }, y: { ticks: { font: { size: 9 } } } }, plugins: { legend: { position: 'bottom', labels: { font: { size: 9 } } } } } });
+    state.chartRefs.quality = new Chart($('#chartQuality'), { type: 'bar', data: { labels: allStats.map(x => `برگه ${toFaDigits(x.sheet.number)}`), datasets: [{ data: allStats.map(x => x.stats.score), backgroundColor: allStats.map(x => x.stats.score >= 70 ? '#10b981' : x.stats.score >= 40 ? '#f59e0b' : '#ef4444'), borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100, grid: { color: gridColor } }, x: { ticks: { font: { size: 9 } } } }, plugins: { legend: { display: false } } } });
+    const allRows = buildResultsRows().filter(r => typeof r.dbValue === 'number');
+    const top10 = allRows.sort((a, b) => b.dbValue - a.dbValue).slice(0, 10);
+    state.chartRefs.top10 = new Chart($('#chartTop10'), { type: 'bar', data: { labels: top10.map(r => `برگه ${toFaDigits(r.sheetNumber)}-${toFaDigits(r.boxNum)}`), datasets: [{ label: 'dB', data: top10.map(r => r.dbValue), backgroundColor: top10.map(r => r.dbValue >= 85 ? '#ef4444' : r.dbValue >= 82 ? '#f59e0b' : '#10b981'), borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, suggestedMax: 100, grid: { color: gridColor } }, y: { ticks: { font: { size: 9 } } } }, plugins: { legend: { display: false } } } });
+  
+    const hc = document.getElementById('heatmapContainer');
+    if (hc) {
+      hc.innerHTML = allStats.map(({ sheet }) => {
+        const dims = resolveSheetDimensions(sheet);
+        if (dims.rows === 0) return '';
+        let cells = '';
+        for (let r = 0; r < dims.rows; r++) for (let c = 0; c < dims.cols; c++) {
+          const key = r + '-' + c;
+          const v = validateDbValue(sheet.values[key]);
+          const note = (sheet.notes && sheet.notes[key]) || '';
+          const bn = getBoxNumber(r, c, dims.rows, dims.cols, state.numberingDir);
+          let bg, fg, innerLabel, title;
+          if (v.valid) { const z = zoneClass(v.value); bg = z.color; fg = '#fff'; innerLabel = toFaDigits(v.value.toFixed(0)); title = `ایستگاه ${bn}: ${v.value} dB — ${z.label}${note ? ' — ' + note : ''}`; }
+          else if (v.dot) { bg = '#94a3b8'; fg = '#fff'; innerLabel = note ? escapeHtml(note).slice(0, 8) : '×'; title = `ایستگاه ${bn}: ${note || 'بدون اندازه‌گیری'}`; }
+          else { bg = '#e2e8f0'; fg = '#64748b'; innerLabel = '—'; title = `ایستگاه ${bn}: خالی`; }
+          cells += `<div class="hm-cell-wrapper" style="background:${bg};color:${fg}" title="${title}"><div class="hm-label">${toFaDigits(bn)}</div><div class="hm-value">${innerLabel}</div></div>`;
+        }
+        return `<div style="margin-bottom:12px"><div style="font-size:11px;font-weight:800;color:var(--primary-d);margin-bottom:4px">برگه ${toFaDigits(sheet.number)}${sheet.company ? ' — ' + escapeHtml(sheet.company) : ''}${sheet.hall ? ' — ' + escapeHtml(sheet.hall) : ''}</div><div style="display:inline-grid;grid-template-columns:repeat(${dims.cols}, auto);gap:3px">${cells}</div></div>`;
+      }).join('');
+    }
+  }
+  
+  /* ===== محاسبات ===== */
+  function renderCalculationsTab() {
+    const c = $('#calculationsContainer');
+    if (!c) return;
+    if (state.sheets.length === 0) { c.innerHTML = `<div class="empty-state"><div class="empty-icon">🧮</div><h3>داده‌ای برای محاسبه نیست</h3></div>`; return; }
+    const allStats = state.sheets.map(s => ({ sheet: s, stats: computeSheetStats(s) }));
+    const globalVals = [];
+    allStats.forEach(x => x.stats.values.forEach(v => globalVals.push(v)));
+    const global = globalVals.length > 0 ? computeFullAnalysis(globalVals, 8) : null;
+    const sheetCards = allStats.map(({ sheet, stats }) => {
+      if (!stats.logAvg) return '';
+      const risk = stats.risk || { label: '—' };
+      return `<div class="calc-card"><h3>📄 برگه ${toFaDigits(sheet.number)}${sheet.company ? ' — ' + escapeHtml(sheet.company) : ''}${sheet.hall ? ' — ' + escapeHtml(sheet.hall) : ''}</h3>
+        <div class="calc-row"><span>میانگین لگاریتمی</span><strong>${toFaDigits(stats.logAvg.toFixed(2))} dB</strong></div>
+        <div class="calc-row"><span>میانگین حسابی</span><strong>${stats.arithAvg ? toFaDigits(stats.arithAvg.toFixed(2)) : '—'} dB</strong></div>
+        <div class="calc-row"><span>L<sub>EX,8h</sub></span><strong>${stats.LEX8h ? toFaDigits(stats.LEX8h.toFixed(2)) : '—'} dB</strong></div>
+        <div class="calc-row"><span>دوز ایران</span><strong style="color:${stats.dose > 100 ? 'var(--danger-d)' : 'var(--success-d)'}">${stats.dose ? toFaDigits(stats.dose.toFixed(1)) : '—'}٪</strong></div>
+        <div class="calc-row"><span>دوز OSHA</span><strong style="color:${stats.doseOSHA > 100 ? 'var(--danger-d)' : 'var(--success-d)'}">${stats.doseOSHA ? toFaDigits(stats.doseOSHA.toFixed(1)) : '—'}٪</strong></div>
+        <div class="calc-row"><span>زمان مجاز مواجهه</span><strong>${stats.allowedHours != null ? toFaDigits(stats.allowedHours.toFixed(1)) + ' ساعت' : '—'}</strong></div>
+        <div class="calc-row"><span>انحراف معیار</span><strong>${stats.uncertainty && stats.uncertainty.s != null ? toFaDigits(stats.uncertainty.s.toFixed(2)) : '—'} dB</strong></div>
+        <div class="calc-row"><span>U<sub>90</sub></span><strong>±${stats.uncertainty && stats.uncertainty.U90 != null ? toFaDigits(stats.uncertainty.U90.toFixed(2)) : '—'} dB</strong></div>
+        ${stats.protectedLevel != null ? `<div class="calc-row"><span>L محافظت‌شده</span><strong>${toFaDigits(stats.protectedLevel.toFixed(2))} dB</strong></div>` : ''}
+        <div class="calc-row"><span>ریسک (ایران)</span><strong><span class="badge-lvl ${stats.risk ? stats.risk.level : 'unknown'}">${risk.label}</span></strong></div>
+        <div style="margin-top:6px;padding:6px 10px;background:var(--card2);border-radius:6px;font-size:10px;color:var(--muted)"><strong>توصیه:</strong> ${stats.risk ? stats.risk.advice : '—'}</div>
+      </div>`;
+    }).join('');
+    const formulaDocs = `<div class="calc-card" style="grid-column:1/-1"><h3>📚 فرمول‌ها بر اساس استاندارد ایران</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:8px">
+      <div><div style="font-weight:800;color:var(--primary-d);margin-bottom:4px;font-size:11px">میانگین لگاریتمی:</div><div class="formula-block">L_Aeq = 10·log10[(1/n)·Σ10^(Li/10)]</div></div>
+      <div><div style="font-weight:800;color:var(--primary-d);margin-bottom:4px;font-size:11px">L_EX,8h:</div><div class="formula-block">L_EX,8h = L_Aeq + 10·log10(Te/8)</div></div>
+      <div><div style="font-weight:800;color:var(--primary-d);margin-bottom:4px;font-size:11px">دوز صدا (ایران):</div><div class="formula-block">D(%) = 12.5 × T × 10^((L-85)/10)</div></div>
+      <div><div style="font-weight:800;color:var(--primary-d);margin-bottom:4px;font-size:11px">زمان مجاز (قاعده ۳ dB):</div><div class="formula-block">T_allowed = 8 / 2^((L-85)/3)</div></div>
+      <div><div style="font-weight:800;color:var(--primary-d);margin-bottom:4px;font-size:11px">عدم قطعیت:</div><div class="formula-block">U90 = 1.645·√(u1²+u2²+u3²)</div></div>
+      <div><div style="font-weight:800;color:var(--primary-d);margin-bottom:4px;font-size:11px">حفاظ شنوایی:</div><div class="formula-block">L_prot = L_Aeq + 3 − NRR·derating</div></div>
+    </div></div>`;
+    const globalCard = global ? `<div class="calc-card" style="grid-column:1/-1;background:linear-gradient(135deg,var(--primary-l),rgba(245,158,11,.05))"><h3>🌍 خلاصه کل پروژه</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+      <div class="calc-row"><span>نمونه</span><strong>${toFaDigits(global.n)}</strong></div>
+      <div class="calc-row"><span>L_Aeq</span><strong>${toFaDigits(global.logAvg.toFixed(2))} dB</strong></div>
+      <div class="calc-row"><span>L_EX,8h</span><strong>${toFaDigits(global.LEX8h.toFixed(2))} dB</strong></div>
+      <div class="calc-row"><span>دوز ایران</span><strong>${toFaDigits(global.dose.toFixed(1))}٪</strong></div>
+      <div class="calc-row"><span>زمان مجاز</span><strong>${global.allowedHours != null ? toFaDigits(global.allowedHours.toFixed(1)) + ' ساعت' : '—'}</strong></div>
+      <div class="calc-row"><span>U90</span><strong>±${toFaDigits(global.uncertainty.U90.toFixed(2))} dB</strong></div>
+      <div class="calc-row"><span>ریسک</span><strong><span class="badge-lvl ${global.risk.level}">${global.risk.label}</span></strong></div>
+    </div></div>` : '';
+    const limitsTable = `<div class="calc-card" style="grid-column:1/-1"><h3>📏 مقایسه با حدود مجاز (ایران اول)</h3><table class="calc-table"><thead><tr><th>استاندارد</th><th>حد پایین</th><th>حد بالا</th><th>حد مواجهه</th><th>ER</th><th>وضعیت</th></tr></thead><tbody>${Object.entries(STANDARDS).map(([k, v]) => {
+      const st = global ? global.LEX8h : null;
+      const ok = st == null ? '—' : st < v.lower ? '✅ ایمن' : st < v.upper ? '⚠️ هشدار' : '❌ تجاوز';
+      const isIran = k === 'IRAN';
+      return `<tr style="${isIran ? 'background:#e0f2fe;font-weight:800' : 'color:#64748b;font-size:10px'}"><td><a href="${v.url}" target="_blank" class="ref-link">${v.name}</a></td><td>${toFaDigits(v.lower)}</td><td>${toFaDigits(v.upper)}</td><td>${toFaDigits(v.ceiling)}</td><td>${toFaDigits(v.exchangeRate)}</td><td>${ok}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+    c.innerHTML = `<div class="calc-grid">${globalCard}${formulaDocs}${limitsTable}${sheetCards}</div><div class="export-footer" data-export-footer></div>`;
+    addExportFooter();
+  }
+  
+  /* ===== CSV / Excel / Backup ===== */
+  function parseCSV(text) {
+    const rows = []; let cur = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"' && text[i+1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+      else { if (ch === '"') q = true; else if (ch === ',') { cur.push(cell); cell = ''; } else if (ch === '\n') { cur.push(cell); rows.push(cur); cur = []; cell = ''; } else if (ch !== '\r') cell += ch; }
+    }
+    if (cell !== '' || cur.length > 0) { cur.push(cell); rows.push(cur); }
+    return rows;
+  }
+  function importCSV(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        let text = e.target.result.replace(/^\uFEFF/, '');
+        const parsed = parseCSV(text);
+        if (parsed.length < 2) { showToast('فایل CSV نامعتبر', 'error'); return; }
+        const dataRows = parsed.slice(1).filter(r => r.length >= 7);
+        if (dataRows.length === 0) { showToast('داده‌ای نیافت', 'error'); return; }
+        const groups = new Map();
+        dataRows.forEach(cols => {
+          const sn = parseInt(toEnDigits(cols[0]), 10) || 0;
+          const co = cols[1]||'', ha = cols[2]||'', as = cols[3]||'', dt = cols[4]||'', tm = cols[5]||'';
+          const db = cols[7]||'', note = cols[9]||'';
+          const gk = [sn, co, ha, as, dt, tm].join('|');
+          if (!groups.has(gk)) groups.set(gk, { sheetNumber: sn, company: co, hall: ha, assessor: as, date: dt, time: tm, boxes: [] });
+          groups.get(gk).boxes.push({ db, note });
+        });
+        pushUndo();
+        let imp = 0;
+        groups.forEach(g => {
+          const sheet = createSheet();
+          if (g.sheetNumber) sheet.number = g.sheetNumber;
+          sheet.company = g.company; sheet.hall = g.hall; sheet.assessor = g.assessor;
+          sheet.date = g.date || todayJalali(); sheet.time = g.time || nowTime();
+          sheet.manualMode = true; sheet.manualRows = '1'; sheet.manualCols = String(g.boxes.length);
+          sheet.values = {}; sheet.notes = {};
+          g.boxes.forEach((b, i) => { sheet.values['0-' + i] = b.db; if (b.note) sheet.notes['0-' + i] = b.note; });
+          imp++;
+          if (sheet.number >= state.nextSheetNumber) state.nextSheetNumber = sheet.number + 1;
+        });
+        renumberSheets(); saveState(); renderSheetsTab(); renderResultsTab();
+        showToast(`✅ ${toFaDigits(imp)} برگه وارد شد`, 'success');
+      } catch (err) { showToast('خطای CSV: ' + err.message, 'error'); }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+  function csvEscape(v) { if (v == null) return ''; const s = String(v); if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"'; return s; }
+  function exportCSV() {
+    if (state.sheets.length === 0) { showToast('برگه‌ای نیست', 'error'); return; }
+    const companyName = state.sheets[0]?.company || 'monitoring';
+    askFileName(companyName + '_results', '.csv', (filename) => {
+      const rows = buildResultsRows();
+        const headers = ['شماره برگه','شرکت','سالن','ارزیاب','تاریخ','ساعت','شماره باکس','دسی‌بل','سطح','یادداشت','وضعیت'];
+    const lines = [headers.map(csvEscape).join(',')];
+    rows.forEach(r => {
+      const d = r.dot ? '.' : (r.dbValue !== null ? r.dbValue : '—');
+      const lvl = r.dot ? 'نقطه' : r.invalid ? 'نامعتبر' : r.dbValue == null ? 'خالی' : (r.level === 'low' ? 'ایمن' : r.level === 'medium' ? 'اقدام' : 'خطر');
+      lines.push([r.sheetNumber, r.company||'', r.hall||'', r.assessor||'', r.date||'', r.time||'', r.boxNum, d, lvl, r.note||'', r.confirmed?'تأیید شده':'در انتظار'].map(csvEscape).join(','));
+    });
+    downloadFile(filename, '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;');
+    showToast('✅ CSV دانلود شد', 'success');
+  });
+}
+function exportExcel() {
+  if (state.sheets.length === 0) { showToast('برگه‌ای نیست', 'error'); return; }
+  const companyName = state.sheets[0]?.company || 'monitoring';
+  askFileName(companyName + '_results', '.xls', (filename) => {
+    const rows = buildResultsRows();
+    const headers = ['شماره برگه','شرکت','سالن','ارزیاب','تاریخ','ساعت','شماره باکس','دسی‌بل','سطح','یادداشت','وضعیت'];
+    const trs = rows.map(r => {
+      const d = r.dot ? '.' : (r.dbValue !== null ? r.dbValue : '—');
+      const lvl = r.dot ? 'نقطه' : r.invalid ? 'نامعتبر' : r.dbValue == null ? 'خالی' : (r.level === 'low' ? 'ایمن' : r.level === 'medium' ? 'اقدام' : 'خطر');
+      return `<tr>${[toFaDigits(r.sheetNumber), r.company||'', r.hall||'', r.assessor||'', r.date||'', r.time||'', toFaDigits(r.boxNum), d, lvl, r.note||'', r.confirmed?'تأیید شده':'در انتظار'].map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>`;
+    }).join('');
+    const th = headers.map(h => `<th style="background:#0ea5e9;color:#fff;padding:8px;border:1px solid #ccc">${escapeHtml(h)}</th>`).join('');
+    const html = `<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Tahoma;font-size:12px}td,th{border:1px solid #ccc;padding:6px;text-align:right}.ftr{font-size:10px;color:#64748b;text-align:center;padding:8px;border-top:1px solid #ccc;margin-top:10px}</style></head><body><table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table><div class="ftr">${FOOTER_TEXT}</div></body></html>`;
+    downloadFile(filename, '\uFEFF' + html, 'application/vnd.ms-excel;charset=utf-8;');
+    showToast('✅ Excel دانلود شد', 'success');
+  });
+}
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+function timestampForFile() { const d = new Date(); return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}`; }
+function backupAll() {
+  const companyName = state.sheets[0]?.company || 'backup';
+  askFileName(companyName + '_backup', '.json', (filename) => {
+    try {
+      const data = { version: 10, exportedAt: new Date().toISOString(), nextSheetNumber: state.nextSheetNumber, numberingDir: state.numberingDir, auditLog: state.auditLog, sheets: state.sheets, notes: state.notes };
+      downloadFile(filename, JSON.stringify(data, null, 2), 'application/json;charset=utf-8;');
+      showToast('✅ پشتیبان دانلود شد', 'success');
+    } catch (e) { showToast('خطا: ' + e.message, 'error'); }
+  });
+}
+function restoreBackup(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (!d || !Array.isArray(d.sheets)) { showToast('فایل نامعتبر', 'error'); return; }
+      if (!confirm('بازیابی، داده‌های فعلی را جایگزین می‌کند. ادامه؟')) return;
+      pushUndo();
+      state.sheets = d.sheets.map(s => ({ ...s, manualMode: s.manualMode === true, manualRows: s.manualRows != null ? String(s.manualRows) : '', manualCols: s.manualCols != null ? String(s.manualCols) : '', length: s.length != null ? String(s.length) : '', width: s.width != null ? String(s.width) : '', enterDir: s.enterDir==='vertical'?'vertical':'horizontal', values: s.values||{}, notes: s.notes||{}, photos: s.photos||{} }));
+      state.nextSheetNumber = d.nextSheetNumber || (d.sheets.length + 1);
+      state.activeSheetId = d.sheets[0]?.id ?? null;
+      state.numberingDir = d.numberingDir === 'horizontal' ? 'horizontal' : 'vertical';
+      state.auditLog = d.auditLog || [];
+      if (Array.isArray(d.notes)) { state.notes = d.notes; saveNotes(); }
+      saveState(); applyNumberingDirUI();
+      renderSheetsTab(); renderResultsTab();
+      if ($('#tab-dashboard')?.classList.contains('active')) renderDashboard();
+      if ($('#tab-calculations')?.classList.contains('active')) renderCalculationsTab();
+      showToast(`✅ ${toFaDigits(state.sheets.length)} برگه بازیابی شد`, 'success');
+    } catch (err) { showToast('خطا: ' + err.message, 'error'); }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ===== خروجی تصویر/PDF/چاپ ===== */
+function prepareChartsForCapture(container) {
+  const canvases = container.querySelectorAll('canvas');
+  const replacements = [];
+  canvases.forEach(cnv => {
+    try {
+      const dataUrl = cnv.toDataURL('image/png');
+      const img = document.createElement('img');
+      img.src = dataUrl; img.style.cssText = cnv.style.cssText; img.style.maxWidth = '100%'; img.style.height = 'auto';
+      cnv.parentNode.insertBefore(img, cnv); cnv.style.display = 'none';
+      replacements.push({ cnv, img });
+    } catch(e){}
+  });
+  return () => { replacements.forEach(({ cnv, img }) => { try { img.remove(); cnv.style.display = ''; } catch(e){} }); };
+}
+async function exportAsImage(containerId, filenameBase) {
+  const el = document.getElementById(containerId);
+  if (!el) { showToast('محتوا یافت نشد', 'error'); return; }
+  if (typeof window.html2canvas !== 'function') { showToast('html2canvas لود نشد', 'error', 4000); return; }
+  askFileName(filenameBase + '_' + timestampForFile(), '.png', async (filename) => {
+    showToast('در حال تولید تصویر...', 'info', 3000);
+    const restore = prepareChartsForCapture(el);
+    await new Promise(r => setTimeout(r, 400));
+    try {
+      const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+        showToast('✅ تصویر دانلود شد', 'success');
+      }, 'image/png');
+    } catch(err) { showToast('خطا: ' + err.message, 'error'); }
+    finally { restore(); }
+  });
+}
+async function exportAsPDF(containerId, filenameBase, orientation = 'portrait') {
+  const el = document.getElementById(containerId);
+  if (!el) { showToast('محتوا یافت نشد', 'error'); return; }
+  if (typeof window.html2canvas !== 'function' || typeof window.jspdf === 'undefined') { showToast('کتابخانه‌های PDF لود نشدند', 'error', 4000); return; }
+  askFileName(filenameBase + '_' + timestampForFile(), '.pdf', async (filename) => {
+    showToast('در حال تولید PDF...', 'info', 5000);
+    const restore = prepareChartsForCapture(el);
+    await new Promise(r => setTimeout(r, 400));
+    try {
+      const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4' });
+      const pdfW = orientation === 'landscape' ? 297 : 210;
+      const pdfH = orientation === 'landscape' ? 210 : 297;
+      const margin = 8;
+      const usableW = pdfW - 2 * margin, usableH = pdfH - 2 * margin;
+      const pageCount = Math.ceil((canvas.height * (usableW / canvas.width)) / usableH);
+      if (pageCount > 1) {
+        const sliceHeight = Math.floor(canvas.height / pageCount);
+        for (let i = 0; i < pageCount; i++) {
+          const y = i * sliceHeight;
+          const h = i === pageCount - 1 ? canvas.height - y : sliceHeight;
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = canvas.width; tempCanvas.height = h;
+          tempCanvas.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+          const sliceData = tempCanvas.toDataURL('image/jpeg', 0.92);
+          if (i > 0) pdf.addPage();
+          const sliceRatio = tempCanvas.width / tempCanvas.height;
+          let sW = usableW, sH = sW / sliceRatio;
+          if (sH > usableH) { sH = usableH; sW = sH * sliceRatio; }
+          pdf.addImage(sliceData, 'JPEG', margin + (usableW - sW) / 2, margin, sW, sH);
+        }
+      } else {
+        const imgRatio = canvas.width / canvas.height;
+        let drawW = usableW, drawH = drawW / imgRatio;
+        if (drawH > usableH) { drawH = usableH; drawW = drawH * imgRatio; }
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', margin + (usableW - drawW) / 2, margin, drawW, drawH);
+      }
+      pdf.save(filename);
+      showToast('✅ PDF دانلود شد', 'success');
+    } catch(err) { showToast('خطا: ' + err.message, 'error'); }
+    finally { restore(); }
+  });
+}
+function printSection(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) { showToast('محتوا یافت نشد', 'error'); return; }
+  const restore = prepareChartsForCapture(el);
+  setTimeout(() => {
+    const w = window.open('', '_blank');
+    if (!w) { showToast('پاپ‌آپ بلاک شد', 'error'); restore(); return; }
+    const styles = Array.from(document.querySelectorAll('style')).map(s => s.outerHTML).join('');
+    w.document.write(`<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>چاپ</title>${styles}<style>@page{size:A4;margin:10mm}body{padding:10px;background:#fff}button,.btn,.no-print,.app-header,.app-footer,.toolbar,.results-toolbar{display:none!important}.sheet-tabs-bar{display:none!important}</style></head><body>${el.outerHTML}</body></html>`);
+    w.document.close();
+    setTimeout(() => { w.focus(); w.print(); restore(); }, 500);
+  }, 400);
+}
+async function shareDashboard() {
+  const el = document.getElementById('dashboardContainer');
+  if (!el) { showToast('داشبوردی نیست', 'error'); return; }
+  if (typeof window.html2canvas !== 'function') { showToast('html2canvas لود نشد', 'error'); return; }
+  showToast('در حال آماده‌سازی...', 'info');
+  const restore = prepareChartsForCapture(el);
+  await new Promise(r => setTimeout(r, 400));
+  try {
+    const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    canvas.toBlob(async (blob) => {
+      try {
+        const filename = 'dashboard_' + timestampForFile() + '.png';
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'داشبورد' }); showToast('اشتراک شد', 'success'); }
+        else { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 500); showToast('اشتراک پشتیبانی نمی‌شود — تصویر دانلود شد', 'info'); }
+      } catch(e) { if (e.name !== 'AbortError') showToast('خطا: ' + e.message, 'error'); }
+      finally { restore(); }
+    });
+  } catch(e) { showToast('خطا: ' + e.message, 'error'); restore(); }
+}
+async function copyResultsToClipboard() {
+  const rows = buildResultsRows();
+  if (rows.length === 0) { showToast('داده‌ای نیست', 'error'); return; }
+  const headers = ['برگه','شرکت','سالن','ارزیاب','تاریخ','ساعت','باکس','dB','سطح','یادداشت','وضعیت'];
+  const lines = [headers.join('\t')];
+  rows.forEach(r => {
+    const d = r.dot ? '.' : (r.dbValue !== null ? r.dbValue : '—');
+    const lvl = r.dot ? 'نقطه' : r.invalid ? 'نامعتبر' : r.dbValue == null ? 'خالی' : (r.level === 'low' ? 'ایمن' : r.level === 'medium' ? 'اقدام' : 'خطر');
+    lines.push([r.sheetNumber, r.company||'', r.hall||'', r.assessor||'', r.date||'', r.time||'', r.boxNum, d, lvl, r.note||'', r.confirmed?'تأیید شده':'در انتظار'].join('\t'));
+  });
+  try { await navigator.clipboard.writeText(lines.join('\n')); showToast('✅ کپی شد', 'success'); }
+  catch(e) { showToast('کپی ناموفق', 'error'); }
+}
+
+/* ===== گزارش جامع ۱۲ صفحه‌ای ===== */
+async function sha256Hash(str) {
+  try {
+    if (!crypto.subtle) return 'N/A';
+    const buf = new TextEncoder().encode(str);
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+  } catch(e) { return 'N/A'; }
+}
+function svgBarChart(data, labels, options = {}) {
+  const w = options.width || 500, h = options.height || 180;
+  const max = Math.max(...data.filter(v => isFinite(v)), 100);
+  const barW = w / Math.max(data.length, 1);
+  const padBottom = 40, padTop = 20, chartH = h - padBottom - padTop;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = padTop + (chartH * i / 4);
+    const val = max - (max * i / 4);
+    svg += `<line x1="30" y1="${y}" x2="${w}" y2="${y}" stroke="#e2e8f0" stroke-width="0.5"/>`;
+    svg += `<text x="25" y="${y + 3}" text-anchor="end" font-size="9" fill="#64748b">${val.toFixed(0)}</text>`;
+  }
+  data.forEach((v, i) => {
+    if (!isFinite(v)) return;
+    const barH = (v / max) * chartH;
+    const color = v < 82 ? '#10b981' : v < 85 ? '#f59e0b' : '#ef4444';
+    const x = 35 + i * barW + (barW - Math.min(barW - 6, 40)) / 2;
+    const bw = Math.min(barW - 6, 40);
+    svg += `<rect x="${x}" y="${padTop + chartH - barH}" width="${bw}" height="${barH}" fill="${color}" rx="3"/>`;
+    svg += `<text x="${x + bw/2}" y="${padTop + chartH - barH - 4}" text-anchor="middle" font-size="9" font-weight="900" fill="#0f172a">${v.toFixed(0)}</text>`;
+    if (labels[i]) svg += `<text x="${x + bw/2}" y="${h - 22}" text-anchor="middle" font-size="8" fill="#64748b">${labels[i]}</text>`;
+  });
+  svg += `<line x1="30" y1="${padTop + chartH}" x2="${w}" y2="${padTop + chartH}" stroke="#94a3b8" stroke-width="1"/></svg>`;
+  return svg;
+}
+function svgHistogram(values) {
+  const bins = [{l:'50-60',min:50,max:60},{l:'60-65',min:60,max:65},{l:'65-70',min:65,max:70},{l:'70-75',min:70,max:75},{l:'75-80',min:75,max:80},{l:'80-82',min:80,max:82},{l:'82-85',min:82,max:85},{l:'85-90',min:85,max:90},{l:'90-95',min:90,max:95},{l:'95-100',min:95,max:100},{l:'100+',min:100,max:999}];
+  const counts = bins.map(b => values.filter(v => v >= b.min && v < b.max).length);
+  return svgBarChart(counts, bins.map(b => b.l), { height: 180 });
+}
+
+/* ===== Audit Trail ===== */
+function openAuditModal() {
+  const list = document.getElementById('auditList');
+  if (!list) return;
+  if (!state.auditLog || state.auditLog.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:16px;font-size:12px">هیچ رویدادی ثبت نشده</p>';
+  } else {
+    list.innerHTML = state.auditLog.slice().reverse().slice(0, 100).map(e => {
+      const date = new Date(e.time);
+      const time = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+      const [jy, jm, jd] = gregorianToJalali(date.getFullYear(), date.getMonth() + 1, date.getDate());
+      return `<li style="padding:6px 8px;border-bottom:1px solid var(--border);font-size:11px"><strong style="color:var(--primary-d)">${toFaDigits(jy)}/${pad2(jm)}/${pad2(jd)} ${toFaDigits(time)}</strong> — ${escapeHtml(e.action)}${e.detail ? `<br><span style="color:var(--muted);font-size:10px">${escapeHtml(e.detail)}</span>` : ''}</li>`;
+    }).join('');
+  }
+  openModal('audit');
+}
+
+/* ===== تم، PWA، راه‌اندازی ===== */
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const b = $('#themeToggle'); if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
+  saveTheme(t);
+  if ($('#tab-dashboard')?.classList.contains('active')) renderDashboard();
+}
+function applyNumberingDirUI() {
+  $$('[data-numdir]').forEach(b => b.classList.toggle('active', b.dataset.numdir === state.numberingDir));
+}
+function updateHeaderHeight() {
+  const h = document.getElementById('appHeader');
+  if (h) document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px');
+}
+function injectPWA() {
+  try {
+    const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="#0ea5e9" rx="32"/><text x="96" y="130" text-anchor="middle" font-size="110" fill="white">📊</text></svg>';
+    const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+    const manifest = { name: 'پایش عوامل زیان‌آور محیط کار', short_name: 'پایش', description: 'برنامه جامع', start_url: window.location.href, display: 'standalone', background_color: '#0ea5e9', theme_color: '#0ea5e9', dir: 'rtl', lang: 'fa', icons: [{ src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }, { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }] };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const link = document.createElement('link'); link.rel = 'manifest'; link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+    const apple = document.createElement('link'); apple.rel = 'apple-touch-icon'; apple.href = iconDataUrl;
+    document.head.appendChild(apple);
+  } catch(e) { console.warn('PWA:', e); }
+}
+
+function initApp() {
+  applyTheme(loadTheme());
+  loadState();
+  loadAuditLog();
+  loadNotes();
+  applyNumberingDirUI();
+  injectPWA();
+  updateUndoBadge();
+  updateHeaderHeight();
+  window.addEventListener('resize', updateHeaderHeight);
+  setTimeout(updateHeaderHeight, 500);
+
+  $('#themeToggle')?.addEventListener('click', () => { const c = document.documentElement.getAttribute('data-theme') || 'light'; applyTheme(c === 'dark' ? 'light' : 'dark'); });
+  $('#helpBtn')?.addEventListener('click', () => openModal('help'));
+  $('#glossaryBtn')?.addEventListener('click', () => openModal('glossary'));
+  $('#auditBtn')?.addEventListener('click', openAuditModal);
+  $('#reportBtn')?.addEventListener('click', () => openModal('report'));
+  $('#undoBtn')?.addEventListener('click', undo);
+  $('#redoBtn')?.addEventListener('click', redo);
+
+  $('#addSheetBtn')?.addEventListener('click', () => { pushUndo(); createSheet(state.activeSheetId); renderSheetsTab(); showToast('برگه جدید اضافه شد', 'success'); setTimeout(() => { const c = document.querySelector('.sheet-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150); });
+  $('#sheetSearchInput')?.addEventListener('input', (e) => { state.sheetFilter = e.target.value; renderSheetsTab(); });
+
+  $('#resultsSearch')?.addEventListener('input', (e) => { state.resultsFilter = e.target.value; renderResultsTab(); });
+  $('#resultsExportImgBtn')?.addEventListener('click', () => { const c = state.sheets[0]?.company || 'results'; exportAsImage('resultsContainer', c + '_results'); });
+  $('#resultsExportPdfBtn')?.addEventListener('click', () => { const c = state.sheets[0]?.company || 'results'; exportAsPDF('resultsContainer', c + '_results', 'landscape'); });
+  $('#resultsPrintBtn')?.addEventListener('click', () => printSection('resultsContainer'));
+  $('#copyResultsBtn')?.addEventListener('click', copyResultsToClipboard);
+  $('#exportCsvBtn')?.addEventListener('click', exportCSV);
+  $('#exportExcelBtn')?.addEventListener('click', exportExcel);
+  $('#backupBtn')?.addEventListener('click', backupAll);
+
+  const csvFile = $('#csvFileInput'), importBtn = $('#importCsvBtn');
+  if (importBtn && csvFile) {
+    importBtn.addEventListener('click', () => csvFile.click());
+    csvFile.addEventListener('change', e => { const f = e.target.files[0]; if (f) { importCSV(f); e.target.value = ''; } });
+  }
+  const bkpFile = $('#backupFileInput'), restoreBtn = $('#restoreBtn');
+  if (restoreBtn && bkpFile) {
+    restoreBtn.addEventListener('click', () => bkpFile.click());
+    bkpFile.addEventListener('change', e => { const f = e.target.files[0]; if (f) { restoreBackup(f); e.target.value = ''; } });
+  }
+
+  $('#dashExportImgBtn')?.addEventListener('click', () => { const c = state.sheets[0]?.company || 'dashboard'; exportAsImage('dashboardContainer', c + '_dashboard'); });
+  $('#dashExportPdfBtn')?.addEventListener('click', () => { const c = state.sheets[0]?.company || 'dashboard'; exportAsPDF('dashboardContainer', c + '_dashboard', 'landscape'); });
+  $('#dashPrintBtn')?.addEventListener('click', () => printSection('dashboardContainer'));
+  $('#dashShareBtn')?.addEventListener('click', shareDashboard);
+
+  $('#calcExportImgBtn')?.addEventListener('click', () => { const c = state.sheets[0]?.company || 'calculations'; exportAsImage('calculationsContainer', c + '_calculations'); });
+  $('#calcExportPdfBtn')?.addEventListener('click', () => { const c = state.sheets[0]?.company || 'calculations'; exportAsPDF('calculationsContainer', c + '_calculations', 'portrait'); });
+  $('#calcPrintBtn')?.addEventListener('click', () => printSection('calculationsContainer'));
+
+  $('#addNoteBtn')?.addEventListener('click', addNewNote);
+  $('#noteDeleteBtn')?.addEventListener('click', promptDeleteNote);
+  $('#noteVoiceBtn')?.addEventListener('click', function() {
+    const ta = $('#noteContentInput');
+    if (!ta) return;
+    if (state.voiceActive) { stopVoiceTyping(); return; }
+    startVoiceTyping(ta, this, 'free');
+  });
+  $('#notesList')?.addEventListener('click', (e) => { const li = e.target.closest('li[data-note-id]'); if (!li) return; state.activeNoteId = li.dataset.noteId; renderNotesTab(); });
+
+  $('#generateReportPdfBtn')?.addEventListener('click', () => { closeModal('report'); generateProfessionalReport('pdf'); });
+  $('#generateReportPrintBtn')?.addEventListener('click', () => { closeModal('report'); generateProfessionalReport('print'); });
+  $('#confirmFileNameBtn')?.addEventListener('click', confirmFileName);
+  $('#fixProblemsBtn')?.addEventListener('click', handleFixProblems);
+  $('#continueAnywayBtn')?.addEventListener('click', handleContinueAnyway);
+  $('#confirmDeleteBtn')?.addEventListener('click', handleConfirmDelete);
+  $('#confirmDeleteNoteBtn')?.addEventListener('click', handleConfirmDeleteNote);
+  $('#micRetryBtn')?.addEventListener('click', () => { closeModal('micHelp'); if (state.voiceTargetInput) startVoiceTyping(state.voiceTargetInput, null, state.voiceMode); });
+
+  renderSheetsTab();
+  renderResultsTab();
+  renderNotesTab();
+
+  window.addEventListener('online', () => showToast('آنلاین شد', 'info', 1500));
+  window.addEventListener('offline', () => showToast('آفلاین', 'error', 4000));
+  window.addEventListener('beforeunload', () => { saveState(); saveNotes(); });
+
+  console.log('%c📊 پایش عوامل زیان‌آور محیط کار — v10.0 (ایران)', 'color:#0ea5e9;font-weight:900;font-size:14px');
+  console.log('%cطراح: مهندس سید مصطفی اشرفی — 09157124290', 'color:#64748b;font-size:11px');
+  console.log('Chart.js =', typeof Chart, '| html2canvas =', typeof window.html2canvas, '| jsPDF =', typeof window.jspdf, '| SpeechRecognition =', typeof (window.SpeechRecognition || window.webkitSpeechRecognition), '| Protocol =', location.protocol);
+
+  setTimeout(() => {
+    const missing = [];
+    if (typeof Chart === 'undefined') missing.push('Chart.js');
+    if (typeof window.html2canvas === 'undefined') missing.push('html2canvas');
+    if (typeof window.jspdf === 'undefined') missing.push('jsPDF');
+    if (missing.length > 0) { console.warn('کتابخانه‌های لود نشده:', missing); showToast('برخی کتابخانه‌ها لود نشدند — اینترنت را چک کنید', 'error', 5000); }
+  }, 2000);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+else initApp();
+</script>
+</body>
+</html>
